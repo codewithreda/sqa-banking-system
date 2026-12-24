@@ -8,3 +8,4 @@ bank.exe
 __pycache__/
 /demo.csv
 /transactions.csv
+.DS_Store
