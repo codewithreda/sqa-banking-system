@@ -21,6 +21,8 @@ Exit codes: `0` saved at logout, `1` file problem, `2` input ended before logout
 
 ## Modules
 
+Source and header files are in `src/`; tests are in `tests/`.
+
 | File | Responsibility |
 |---|---|
 | `models.h` | Shared types, constants and error codes |
@@ -49,7 +51,7 @@ One value per line. Commands and codes are case-sensitive; spaces are not trimme
 - A command reads all of its parameters before checking them, so it always uses the same number of lines.
 - A command that is unknown or not allowed is rejected immediately and reads no parameters.
 - `login` with an invalid mode is rejected before the owner name is asked.
-- Success lines start with `OK:`. Errors have the form `ERROR [CODE]: message`; `errors.c` lists every code.
+- Success lines start with `OK:`. Errors have the form `ERROR [CODE]: message`; `src/errors.c` lists every code.
 
 ## Error priority
 
