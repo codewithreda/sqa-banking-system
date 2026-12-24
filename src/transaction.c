@@ -1,9 +1,9 @@
-#include "transactions.h"
+#include "transaction.h"
 
-#include "accounts.h"
+#include "account.h"
 #include "session.h"
 
-Money transaction_fee(const Account *account)
+Money calculate_fee(const Account *account)
 {
     return account->plan == PLAN_SP ? FEE_SP : FEE_NP;
 }
@@ -11,7 +11,7 @@ Money transaction_fee(const Account *account)
 static ErrorCode check_initiator(const Bank *bank, const Session *session,
                                  int id, const char *owner)
 {
-    ErrorCode error = account_authorize(bank, session, id, owner);
+    ErrorCode error = authorize_account(bank, session, id, owner);
     if (error != OK) {
         return error;
     }
@@ -36,8 +36,8 @@ static ErrorCode check_target(const Bank *bank, int id)
     return OK;
 }
 
-ErrorCode transaction_withdraw(Bank *bank, Session *session, int id,
-                               const char *owner, Money amount)
+ErrorCode process_withdrawal(Bank *bank, Session *session, int id,
+                             const char *owner, Money amount)
 {
     if (amount <= 0) {
         return ERR_ZERO_AMOUNT;
@@ -51,7 +51,7 @@ ErrorCode transaction_withdraw(Bank *bank, Session *session, int id,
         return error;
     }
     Account *account = &bank->slots[id];
-    Money new_balance = account->balance - amount - transaction_fee(account);
+    Money new_balance = account->balance - amount - calculate_fee(account);
     if (new_balance < 0) {
         return ERR_FUNDS;
     }
@@ -71,8 +71,8 @@ ErrorCode transaction_withdraw(Bank *bank, Session *session, int id,
     return OK;
 }
 
-ErrorCode transaction_transfer(Bank *bank, Session *session, int source_id,
-                               const char *owner, int target_id, Money amount)
+ErrorCode process_transfer(Bank *bank, Session *session, int source_id,
+                           const char *owner, int target_id, Money amount)
 {
     if (amount <= 0) {
         return ERR_ZERO_AMOUNT;
@@ -94,7 +94,7 @@ ErrorCode transaction_transfer(Bank *bank, Session *session, int source_id,
     }
     Account *source = &bank->slots[source_id];
     Account *target = &bank->slots[target_id];
-    Money new_source = source->balance - amount - transaction_fee(source);
+    Money new_source = source->balance - amount - calculate_fee(source);
     Money new_target = target->balance + amount;
     if (new_source < 0) {
         return ERR_FUNDS;
@@ -121,8 +121,8 @@ ErrorCode transaction_transfer(Bank *bank, Session *session, int source_id,
     return OK;
 }
 
-ErrorCode transaction_paybill(Bank *bank, Session *session, int id,
-                              const char *owner, Company company, Money amount)
+ErrorCode process_paybill(Bank *bank, Session *session, int id,
+                          const char *owner, Company company, Money amount)
 {
     if (amount <= 0) {
         return ERR_ZERO_AMOUNT;
@@ -136,7 +136,7 @@ ErrorCode transaction_paybill(Bank *bank, Session *session, int id,
         return error;
     }
     Account *account = &bank->slots[id];
-    Money new_balance = account->balance - amount - transaction_fee(account);
+    Money new_balance = account->balance - amount - calculate_fee(account);
     if (new_balance < 0) {
         return ERR_FUNDS;
     }
@@ -157,8 +157,8 @@ ErrorCode transaction_paybill(Bank *bank, Session *session, int id,
     return OK;
 }
 
-ErrorCode transaction_deposit(Bank *bank, Session *session, int id,
-                              const char *owner, Money amount)
+ErrorCode process_deposit(Bank *bank, Session *session, int id,
+                          const char *owner, Money amount)
 {
     if (amount <= 0) {
         return ERR_ZERO_AMOUNT;
@@ -168,7 +168,7 @@ ErrorCode transaction_deposit(Bank *bank, Session *session, int id,
         return error;
     }
     Account *account = &bank->slots[id];
-    Money new_balance = account->balance + amount - transaction_fee(account);
+    Money new_balance = account->balance + amount - calculate_fee(account);
     if (new_balance < 0) {
         return ERR_FUNDS;
     }
