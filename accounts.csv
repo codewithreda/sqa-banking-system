@@ -1,0 +1,4 @@
+account_id,owner,status,balance,plan,transaction_count
+00001,Ahmet,A,1500.00,SP,0
+00002,Mehmet,A,300.00,NP,0
+00003,Ayse,D,50.00,SP,0
