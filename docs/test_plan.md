@@ -1,6 +1,6 @@
 # Test Plan
 
-Draft: the team must review and adjust this before the implementation is merged.
+Reviewed by the whole team. Run everything with `make test`; `docs/rtm.csv` links the rules to the tests.
 
 ## Main risks
 
@@ -17,10 +17,10 @@ Draft: the team must review and adjust this before the implementation is merged.
 
 | Level | Scope | Input data |
 |---|---|---|
-| Unit | Single C functions: amount parsing, lookup, fee | Values in the test code |
-| Integration | Modules together: transfer, history, storage | Small in-memory bank or CSV |
-| System | Whole sessions through the console | CSV files and command scripts |
-| Acceptance | One customer and one admin scenario | Section 4.3 and an admin equivalent |
+| Unit | Single C functions, `tests/unit/` | Values in the test code |
+| Integration | Modules together without the console, `tests/integration/` | Small CSV file |
+| System | Whole sessions through the console, `tests/system/` | CSV files and typed lines |
+| Acceptance | One customer and one admin scenario, `tests/acceptance/` | Section 4.3 and an admin equivalent |
 
 ## Techniques and completion criteria
 
@@ -37,3 +37,11 @@ Draft: the team must review and adjust this before the implementation is merged.
 
 Expected results are written from the requirements before a test is run, never copied from program output.
 Each test starts from fresh files. A failing test stays in the suite after its defect is fixed.
+
+## Gray box selection
+
+Knowledge of the modules influenced these tests:
+
+- `transaction.c` reads the session totals, so the limit tests use two accounts of the same owner.
+- `file_io.c` saves accounts from an array in number order, so one test starts from an unsorted file.
+- `session.c` doubles the history array when it is full, so one test adds 40 records.
