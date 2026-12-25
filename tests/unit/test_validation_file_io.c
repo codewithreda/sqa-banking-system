@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "check.h"
 #include "file_io.h"
 #include "validation.h"
 
@@ -9,17 +10,6 @@
 #define HEADER   "account_id,owner,status,balance,plan,transaction_count\n"
 
 static Bank bank;
-static int passed, failed;
-
-static void check(bool condition, const char *id, const char *detail)
-{
-    if (condition) {
-        passed++;
-    } else {
-        failed++;
-        printf("FAIL %s: %s\n", id, detail);
-    }
-}
 
 static void write_bytes(const char *path, const char *data, size_t size)
 {
@@ -238,6 +228,5 @@ int main(void)
     test_save();
     remove(ACCOUNTS);
     remove(HISTORY);
-    printf("%d passed, %d failed\n", passed, failed);
-    return failed == 0 ? 0 : 1;
+    return check_result();
 }

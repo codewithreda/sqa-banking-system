@@ -34,6 +34,20 @@ Source and header files are in `src/`; tests are in `tests/`.
 | `file_io.c` | Reading and writing the CSV files |
 | `errors.c` | Error codes and messages |
 
+## Tests
+
+| Command | What it does |
+|---|---|
+| `make test` | Builds the program, runs every test, compares console and CSV output, reports the totals |
+| `make coverage` | Runs the same tests and writes line and branch coverage to `build/coverage/` |
+| `make records` | Checks the traceability matrix and fills in the actual results of the test cases |
+| `make mutants` | Runs the whole suite against every mutant in `mutants/*.json` |
+| `make regression-demo` | Demonstrates one requirement change in a separate copy |
+| `make evidence` | Runs all of the above and copies the results to `evidence/` |
+
+To run one file: `python3 tests/run_tests.py transaction`. Every test file runs in its own empty folder.
+Results are written to `build/test_log.txt` and `build/test_results.csv`.
+
 ## Console conventions
 
 One value per line. Commands and codes are case-sensitive; spaces are not trimmed.

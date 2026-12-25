@@ -5,7 +5,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PROGRAM = os.path.join(ROOT, "bank.exe" if os.name == "nt" else "bank")
+PROGRAM = os.environ.get("BANK") or os.path.join(ROOT, "bank.exe" if os.name == "nt" else "bank")
 
 INPUT = """login
 standard
