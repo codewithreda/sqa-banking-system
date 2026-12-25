@@ -9,7 +9,25 @@ bank: $(SOURCES) $(wildcard src/*.h)
 smoke: bank
 	$(PYTHON) tests/smoke.py
 
-clean:
-	$(PYTHON) -c "import glob,os; [os.remove(f) for f in glob.glob('bank')+glob.glob('bank.exe')+glob.glob('*.gc*')]"
+test:
+	$(PYTHON) tests/run_tests.py
 
-.PHONY: smoke clean
+coverage:
+	$(PYTHON) tests/run_tests.py --coverage
+
+mutants:
+	$(PYTHON) mutants/run_mutants.py
+
+records:
+	$(PYTHON) docs/make_records.py
+
+regression-demo:
+	$(PYTHON) regression/run_demo.py
+
+evidence:
+	$(PYTHON) tests/collect_evidence.py
+
+clean:
+	$(PYTHON) -c "import glob,os,shutil; shutil.rmtree('build', True); [os.remove(f) for f in glob.glob('bank')+glob.glob('bank.exe')+glob.glob('*.gc*')]"
+
+.PHONY: smoke test coverage mutants records regression-demo evidence clean
