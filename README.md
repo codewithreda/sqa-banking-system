@@ -67,6 +67,51 @@ One value per line. Commands and codes are case-sensitive; spaces are not trimme
 - `login` with an invalid mode is rejected before the owner name is asked.
 - Success lines start with `OK:`. Errors have the form `ERROR [CODE]: message`; `src/errors.c` lists every code.
 
+## Messages
+
+| Situation | Message |
+|---|---|
+| Login | `OK: standard session started.` or `OK: admin session started.` |
+| Monetary command | `OK: withdrawal accepted for account 00001. Fee 0.05 TL. Balance 1299.95 TL.` |
+| Other command | `OK: create accepted for account 00010.` |
+| Logout | `OK: session saved. Goodbye.` |
+| Input ends before logout | `INCOMPLETE SESSION: input ended before logout. Changes discarded.` |
+| Damaged accounts file | The `FILE_RECORD` error, then `Problem at line N.` |
+
+Errors are printed as `ERROR [CODE]: message`:
+
+| Code | Message |
+|---|---|
+| `UNKNOWN_COMMAND` | Unknown command. |
+| `NOT_LOGGED_IN` | Log in first. |
+| `ALREADY_LOGGED_IN` | A session is already active. |
+| `PERMISSION` | This command requires an admin session. |
+| `BAD_MODE` | Mode must be standard or admin. |
+| `BAD_ACCOUNT` | Account number must be five digits from 00001 to 99999. |
+| `BAD_NAME` | Name must be 1-20 characters without commas or double quotes, and not only spaces. |
+| `BAD_COMPANY` | Company code must be EC, CQ or FI. |
+| `BAD_AMOUNT` | Amount must be digits with at most two decimals, such as 125 or 125.50. |
+| `LOGIN_FAILED` | No active account belongs to this name. |
+| `ZERO_AMOUNT` | Amount must be greater than zero. |
+| `SAME_ACCOUNT` | Source and target accounts must be different. |
+| `NOT_FOUND` | Account does not exist. |
+| `NEW_ACCOUNT` | This account was created in this session and cannot be used until the next one. |
+| `OWNER_MISMATCH` | The account does not belong to this owner. |
+| `DISABLED` | Account is disabled. |
+| `TARGET_NOT_FOUND` | Target account does not exist. |
+| `TARGET_NEW` | Target account was created in this session and cannot be used until the next one. |
+| `TARGET_DISABLED` | Target account is disabled. |
+| `LIMIT` | Session limit exceeded. |
+| `FUNDS` | Insufficient balance for the amount and fee. |
+| `MAX_BALANCE` | Balance would exceed 99999.99 TL. |
+| `NUMBER_IN_USE` | Account number is already in use. |
+| `NUMBER_DELETED` | This number was deleted in this session and cannot be reused yet. |
+| `ALREADY_NP` | Account is already on the NP plan. |
+| `MEMORY` | Out of memory; the command was not applied. |
+| `FILE_OPEN` | Accounts file cannot be opened. |
+| `FILE_RECORD` | Accounts file contains an unreadable record. |
+| `FILE_SAVE` | Session files could not be saved. |
+
 ## Error priority
 
 When several rules fail, only the first error in this order is reported.
