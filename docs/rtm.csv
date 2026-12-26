@@ -1,0 +1,64 @@
+requirement,rule,test_ids
+FR-01,Every command except login is rejected before login,ST-01 UT-S01
+FR-01,A standard login needs a name with at least one active account,ST-02 UT-S04 UT-S05
+FR-01,A failed login leaves the user logged out,ST-02 UT-S04
+FR-01,A second login is rejected and the session continues,ST-03 UT-S02 UT-S03
+FR-01,An unknown mode or malformed name is rejected,ST-15 UT-V04 UT-V05
+FR-01,A standard user may use only accounts with the login name,UT-T14 IT-03 EP-01 UT-A09
+FR-01,An admin must give the owner name of the initiating account,UT-T18 AT-02
+FR-01,Accounts with the same owner name belong to one customer,UT-T07
+FR-02,Withdrawal deducts the amount and the fee,UT-T02 AT-01
+FR-02,Withdrawal is rejected when the balance is too low,UT-T11 BV-07
+FR-03,Transfer debits amount and fee and credits the full amount,UT-T04 IT-02 AT-01
+FR-03,Source and target must be different,UT-T15 ST-13
+FR-03,The target must exist and be active and not new,UT-T15 IT-03 IT-05
+FR-04,Paybill deducts the amount and the fee,UT-T05 AT-01
+FR-04,Only EC and CQ and FI are accepted,EP-03 UT-V06 UT-V07
+FR-05,Deposit credits the amount and deducts the fee,UT-T03 ST-11
+FR-05,A deposit that does not cover its fee is rejected,UT-T12 BV-09
+FR-06,Create opens an active SP account with a unique number,UT-A01 UT-A02 ST-10
+FR-06,A new account is locked until the next session,UT-A04 IT-05 IT-06 ST-11
+FR-07,Delete removes active and disabled accounts with any balance,UT-A05 ST-10 AT-02
+FR-07,A deleted number is not reused in the session,UT-A06 ST-10
+FR-08,Disable changes an active account to disabled,UT-A07 IT-05 AT-02
+FR-08,A disabled account cannot be disabled again,UT-A07
+FR-09,Changeplan changes SP to NP,UT-A08 IT-04 AT-02
+FR-09,A repeated change is rejected,UT-A08
+FR-06 FR-07 FR-08 FR-09,Admin commands are rejected in a standard session,ST-04 UT-S02
+FR-07 FR-08 FR-09,Delete and disable and changeplan need the matching owner,UT-A10
+FR-10,Logout saves both files and exits,ST-05 ST-10 IT-02 AT-01
+FR-10,Logout clears the session,UT-S08
+FR-10,Input that ends before logout leaves the files untouched,ST-07
+GR-01,Account numbers have five digits from 00001 to 99999,UT-V08 UT-V09 BV-01 EP-01
+GR-01,Names have 1 to 20 characters and one that is not a space,UT-V13 UT-V14 BV-02 EP-04
+GR-01,Names may not contain commas or double quotes or line breaks,UT-V14 EP-04
+GR-01,Names are compared exactly,UT-A09 UT-S04
+GR-02,Amounts are digits with at most two decimals,UT-V10 UT-V11 EP-02
+GR-02,Very large amounts do not overflow,UT-V12 EP-02
+GR-02,Monetary commands need a positive amount,UT-T16 EP-02
+GR-02,An initial balance may be zero,UT-A03 BV-10
+GR-03,Every balance stays between 0.00 and 99999.99,BV-07 BV-08 BV-09 BV-10 BV-11 UT-T12 UT-T13
+GR-03,Disabled accounts cannot send or receive money,UT-T14 UT-T15 IT-05
+GR-03,Accepted changes apply at once in the session,IT-04 BV-03
+GR-04,Withdrawals are limited to 500.00 in a session,BV-03 UT-T07 AT-01
+GR-04,Transfers are limited to 1000.00 in a session,BV-04 UT-T08
+GR-04,Bill payments are limited to 2000.00 for each company,BV-05 UT-T09
+GR-04,Limits start again at the next login,ST-12
+GR-04,Admins are exempt from the limits,UT-T10 UT-S06 AT-02
+GR-05,The fee is 0.05 on SP and 0.10 on NP,UT-T01 BV-07
+GR-05,The fee follows the plan at the time of the command,IT-04 AT-02
+GR-05,Other commands are free,UT-A07 UT-A08 AT-02
+GR-06,A rejected command changes no data,UT-T17 UT-A10 IT-03 BV-06
+GR-06,The session continues after an error,ST-13 AT-01
+GR-06,Unexpected input does not crash the program,ST-14 RT-01
+GR-06,Only the first error in the documented order is reported,ST-13 RT-01
+FS-01,Valid account records are read,UT-F04 LP-05 LP-06 LP-07 LP-08
+FS-01,A missing file stops the program without changes,ST-08 UT-F08
+FS-01,An unreadable record stops the program without changes,ST-09 UT-F06 UT-F07
+FS-01,Accounts are saved in ascending order,ST-06 UT-F09
+FS-02,Each successful change increases the count,UT-T02 UT-A07 UT-A08 IT-04
+FS-02,A transfer increases both counts,UT-T04 IT-02
+FS-02,A new account starts with count 1,UT-A01
+FS-03,Accepted changes are written in order,IT-05 ST-10 UT-S07
+FS-03,Each command fills only its own fields,UT-F11 AT-01 AT-02
+FS-03,The old history is replaced and may be only a header,ST-05 UT-F10
