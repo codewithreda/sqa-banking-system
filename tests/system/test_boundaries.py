@@ -15,7 +15,6 @@ def one_account(balance, plan="SP"):
     return ACCOUNTS_HEADER + "00001,Ahmet,A,%s,%s,0\n00002,Mehmet,A,300.00,NP,0\n" % (balance, plan)
 
 
-# Equivalence partitioning: one representative of each class
 for value, expected in [("00001", "OK"), ("1", "BAD_ACCOUNT"), ("000001", "BAD_ACCOUNT"),
                         ("12X45", "BAD_ACCOUNT"), ("", "BAD_ACCOUNT"), ("-0001", "BAD_ACCOUNT"),
                         ("00009", "NOT_FOUND"), ("00002", "OWNER_MISMATCH")]:
@@ -34,7 +33,6 @@ for value, expected in [("Can", "OK"), ("Ali Can", "OK"), ("   ", "BAD_NAME"), (
                         ("a,b", "BAD_NAME"), ('a"b', "BAD_NAME")]:
     check(admin("create", "00010", value, "1") == [expected], "EP-04", "owner name '%s': %s" % (value, expected))
 
-# Boundary values: account number and name length
 check(admin("create", "00000", "Can", "1") == ["BAD_ACCOUNT"], "BV-01", "00000 is rejected")
 check(admin("create", "99999", "Can", "1", "create", "99998", "Can", "1") == ["OK", "OK"], "BV-01",
       "99998 and 99999 are accepted")
@@ -42,7 +40,6 @@ for length, expected in [(1, "OK"), (19, "OK"), (20, "OK"), (21, "BAD_NAME")]:
     check(admin("create", "00010", "ş" * length, "1") == [expected], "BV-02",
           "name of %d characters: %s" % (length, expected))
 
-# Boundary values: limits reached through several commands
 check(standard("withdrawal", "00001", "200", "withdrawal", "00001", "299.99", "withdrawal", "00001", "0.01",
                "withdrawal", "00001", "0.01") == ["OK", "OK", "OK", "LIMIT"], "BV-03",
       "withdrawals of 499.99, 500.00 and 500.01 in total")
@@ -57,7 +54,6 @@ check(standard("withdrawal", "00001", "400", "withdrawal", "00001", "200", "with
                accounts=rich) == ["OK", "LIMIT", "OK"], "BV-06",
       "a rejected withdrawal does not use up the limit")
 
-# Boundary values: balance after the fee
 for balance, plan, expected in [("500.04", "SP", "FUNDS"), ("500.05", "SP", "OK"), ("500.06", "SP", "OK"),
                                 ("500.09", "NP", "FUNDS"), ("500.10", "NP", "OK")]:
     check(standard("withdrawal", "00001", "500", accounts=one_account(balance, plan)) == [expected], "BV-07",
@@ -76,7 +72,6 @@ for amount, expected in [("9.98", "OK"), ("9.99", "OK"), ("10", "MAX_BALANCE")]:
     check(standard("transfer", "00001", "00002", amount, accounts=near_full) == [expected], "BV-11",
           "transfer %s to an account with 99990.00: %s" % (amount, expected))
 
-# Output coverage: both status values, both plans and the message formats
 result = run("login", "admin", "disable", "00001", "Ahmet", "logout")
 statuses = {line.split(",")[2] for line in result.accounts.splitlines()[1:]}
 plans = {line.split(",")[4] for line in result.accounts.splitlines()[1:]}

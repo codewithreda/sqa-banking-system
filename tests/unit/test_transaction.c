@@ -1,4 +1,3 @@
-/* Unit tests for transaction.c: fees, limits, balances and accepted changes. */
 #include <string.h>
 
 #include "check.h"
@@ -18,7 +17,6 @@ static void put(int id, const char *owner, Money balance, Plan plan)
     strcpy(account->owner, owner);
 }
 
-/* 1 and 2 belong to Ali, 3 to Veli, 4 is disabled, 5 was created this session. */
 static void reset(Role role)
 {
     session_clear(&session);
