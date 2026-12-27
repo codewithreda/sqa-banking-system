@@ -1,0 +1,55 @@
+        -:    0:Source:src/errors.c
+        -:    0:Graph:build/errors.gcno
+        -:    0:Data:build/errors.gcda
+        -:    0:Runs:1
+        -:    1:#include "errors.h"
+        -:    2:
+        -:    3:typedef struct {
+        -:    4:    const char *name;
+        -:    5:    const char *message;
+        -:    6:} ErrorText;
+        -:    7:
+        -:    8:static const ErrorText TEXTS[ERR_COUNT] = {
+        -:    9:    [OK]                    = {"OK", "Success."},
+        -:   10:    [ERR_UNKNOWN_COMMAND]   = {"UNKNOWN_COMMAND", "Unknown command."},
+        -:   11:    [ERR_NOT_LOGGED_IN]     = {"NOT_LOGGED_IN", "Log in first."},
+        -:   12:    [ERR_ALREADY_LOGGED_IN] = {"ALREADY_LOGGED_IN", "A session is already active."},
+        -:   13:    [ERR_PERMISSION]        = {"PERMISSION", "This command requires an admin session."},
+        -:   14:    [ERR_BAD_MODE]          = {"BAD_MODE", "Mode must be standard or admin."},
+        -:   15:    [ERR_BAD_ACCOUNT]       = {"BAD_ACCOUNT", "Account number must be five digits from 00001 to 99999."},
+        -:   16:    [ERR_BAD_NAME]          = {"BAD_NAME", "Name must be 1-20 characters without commas or double quotes, and not only spaces."},
+        -:   17:    [ERR_BAD_COMPANY]       = {"BAD_COMPANY", "Company code must be EC, CQ or FI."},
+        -:   18:    [ERR_BAD_AMOUNT]        = {"BAD_AMOUNT", "Amount must be digits with at most two decimals, such as 125 or 125.50."},
+        -:   19:    [ERR_LOGIN_FAILED]      = {"LOGIN_FAILED", "No active account belongs to this name."},
+        -:   20:    [ERR_ZERO_AMOUNT]       = {"ZERO_AMOUNT", "Amount must be greater than zero."},
+        -:   21:    [ERR_SAME_ACCOUNT]      = {"SAME_ACCOUNT", "Source and target accounts must be different."},
+        -:   22:    [ERR_NOT_FOUND]         = {"NOT_FOUND", "Account does not exist."},
+        -:   23:    [ERR_NEW_ACCOUNT]       = {"NEW_ACCOUNT", "This account was created in this session and cannot be used until the next one."},
+        -:   24:    [ERR_OWNER_MISMATCH]    = {"OWNER_MISMATCH", "The account does not belong to this owner."},
+        -:   25:    [ERR_DISABLED]          = {"DISABLED", "Account is disabled."},
+        -:   26:    [ERR_TARGET_NOT_FOUND]  = {"TARGET_NOT_FOUND", "Target account does not exist."},
+        -:   27:    [ERR_TARGET_NEW]        = {"TARGET_NEW", "Target account was created in this session and cannot be used until the next one."},
+        -:   28:    [ERR_TARGET_DISABLED]   = {"TARGET_DISABLED", "Target account is disabled."},
+        -:   29:    [ERR_LIMIT]             = {"LIMIT", "Session limit exceeded."},
+        -:   30:    [ERR_FUNDS]             = {"FUNDS", "Insufficient balance for the amount and fee."},
+        -:   31:    [ERR_MAX_BALANCE]       = {"MAX_BALANCE", "Balance would exceed 99999.99 TL."},
+        -:   32:    [ERR_NUMBER_IN_USE]     = {"NUMBER_IN_USE", "Account number is already in use."},
+        -:   33:    [ERR_NUMBER_DELETED]    = {"NUMBER_DELETED", "This number was deleted in this session and cannot be reused yet."},
+        -:   34:    [ERR_ALREADY_NP]        = {"ALREADY_NP", "Account is already on the NP plan."},
+        -:   35:    [ERR_MEMORY]            = {"MEMORY", "Out of memory; the command was not applied."},
+        -:   36:    [ERR_FILE_OPEN]         = {"FILE_OPEN", "Accounts file cannot be opened."},
+        -:   37:    [ERR_FILE_RECORD]       = {"FILE_RECORD", "Accounts file contains an unreadable record."},
+        -:   38:    [ERR_FILE_SAVE]         = {"FILE_SAVE", "Session files could not be saved."},
+        -:   39:};
+        -:   40:
+function error_name called 3008 returned 100% blocks executed 100%
+     3008:   41:const char *error_name(ErrorCode code)
+        -:   42:{
+     3008:   43:    return TEXTS[code].name;
+        -:   44:}
+        -:   45:
+function error_message called 2573 returned 100% blocks executed 100%
+     2573:   46:const char *error_message(ErrorCode code)
+        -:   47:{
+     2573:   48:    return TEXTS[code].message;
+        -:   49:}

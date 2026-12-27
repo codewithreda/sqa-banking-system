@@ -1,0 +1,3 @@
+Rules exercised: 63 / 63 = 100.0%
+Rules passing: 63, failing: 0, gaps: 0
+Test cases: 114 passed, 0 failed, 0 not run

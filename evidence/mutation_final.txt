@@ -1,0 +1,17 @@
+Baseline: all tests pass on the original program
+
+M-M1   Emin   value      KILLED     AT-01 BV-03 OUT-02 RT-01 SM-01 UT-T07
+M-M2   Emin   decision   KILLED     BV-11 UT-T13
+M-M3   Emin   statement  KILLED     AT-01 IT-02 RT-01 SM-01 UT-T04 UT-T13
+M-E1   Eren   value      KILLED     BV-02 RT-01 UT-V14
+M-E2   Eren   decision   KILLED     UT-F13
+M-E3   Eren   statement  KILLED     IT-01 IT-03 IT-04 IT-06 LP-07 LP-08
+M-F1   Feyza  value      KILLED     AT-02 RT-01 ST-10 ST-11 UT-A01
+M-F2   Feyza  decision   KILLED     BV-10 UT-A03
+M-F3   Feyza  statement  KILLED     IT-05 IT-06 RT-01 ST-10 ST-11 UT-A04
+M-R1   Ruken  value      EQUIVALENT 
+M-R2   Ruken  decision   KILLED     BV-03 BV-04 BV-05 BV-06 BV-07 RT-01
+M-R3   Ruken  statement  KILLED     AT-01 AT-02 BV-01 BV-02 BV-03 BV-04
+
+M (valid) = 12, E (equivalent) = 1, K (killed) = 11
+Mutation score = 100 x 11 / (12 - 1) = 100.00%

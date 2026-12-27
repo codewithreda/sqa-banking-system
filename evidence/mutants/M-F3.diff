@@ -1,0 +1,10 @@
+--- src/account.c
++++ src/account.c (M-F3)
+@@ -51,7 +51,6 @@
+     account->state = SLOT_USED;
+     strcpy(account->owner, owner);
+     account->active = true;
+-    account->created_this_session = true;
+     account->plan = PLAN_SP;
+     account->balance = initial_balance;
+     account->transaction_count = 1;

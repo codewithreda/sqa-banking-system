@@ -1,0 +1,11 @@
+--- src/account.c
++++ src/account.c (M-F2)
+@@ -41,7 +41,7 @@
+     if (account->state == SLOT_DELETED) {
+         return ERR_NUMBER_DELETED;
+     }
+-    if (initial_balance > MAX_BALANCE) {
++    if (initial_balance >= MAX_BALANCE) {
+         return ERR_MAX_BALANCE;
+     }
+     if (session_reserve_record(session) != OK) {

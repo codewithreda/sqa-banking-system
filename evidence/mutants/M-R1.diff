@@ -1,0 +1,11 @@
+--- src/session.c
++++ src/session.c (M-R1)
+@@ -71,7 +71,7 @@
+     if (session->history_count < session->history_capacity) {
+         return OK;
+     }
+-    size_t capacity = session->history_capacity == 0 ? 16 : session->history_capacity * 2;
++    size_t capacity = session->history_capacity == 0 ? 8 : session->history_capacity * 2;
+     Record *history = realloc(session->history, capacity * sizeof *history);
+     if (history == NULL) {
+         return ERR_MEMORY;

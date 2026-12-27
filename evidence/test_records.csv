@@ -1,0 +1,115 @@
+test_id,requirement,level,technique,objective,preconditions,inputs,expected,actual,result
+UT-V01,FR-01,Unit,EP,Recognize every command name,Test data created in the test file,the ten command names,each gives its command,10 of 10 checks as expected,PASS
+UT-V02,FS-03,Unit,EP,Return the name of each command,Test data created in the test file,the ten commands,the exact name,10 of 10 checks as expected,PASS
+UT-V03,GR-06,Unit,EP,Reject unknown command text,Test data created in the test file,"empty, Login, login with a space, log, line break",rejected,6 of 6 checks as expected,PASS
+UT-V04,FR-01,Unit,EP,Recognize both modes,Test data created in the test file,"standard, admin",the matching role,2 of 2 checks as expected,PASS
+UT-V05,FR-01,Unit,EP,Reject other modes,Test data created in the test file,"empty, Login, log",rejected,6 of 6 checks as expected,PASS
+UT-V06,FR-04,Unit,EP,Recognize the company codes,Test data created in the test file,"EC, CQ, FI",the matching company,3 of 3 checks as expected,PASS
+UT-V07,FR-04,Unit,EP,Reject other company codes,Test data created in the test file,"empty, ec, log",rejected,7 of 7 checks as expected,PASS
+UT-V08,GR-01,Unit,BVA,Accept the smallest and largest number,Test data created in the test file,"00001, 99999",1 and 99999,2 of 2 checks as expected,PASS
+UT-V09,GR-01,Unit,"EP, BVA",Reject malformed numbers,Test data created in the test file,"00000, 0001, 000001, 12X45, -0001",rejected,10 of 10 checks as expected,PASS
+UT-V10,GR-02,Unit,"EP, BVA",Convert amounts to kurus,Test data created in the test file,"0, 0.01, 0.1, 125, 125.5, 99999.99",exact kurus values,10 of 10 checks as expected,PASS
+UT-V11,GR-02,Unit,EP,Reject malformed amounts,Test data created in the test file,".5, 5., 1.234, -5, abc, 1e3",rejected,15 of 15 checks as expected,PASS
+UT-V12,GR-02,Unit,Robustness,Avoid overflow,Test data created in the test file,26 digits and two decimals,well formed and above the maximum balance,1 of 1 checks as expected,PASS
+UT-V13,GR-01,Unit,"EP, BVA",Accept valid names,Test data created in the test file,"1 and 20 characters, Turkish letters, emoji",accepted,8 of 8 checks as expected,PASS
+UT-V14,GR-01,Unit,"EP, BVA",Reject invalid names,Test data created in the test file,"empty, spaces, 21 characters, comma, quote, broken UTF-8",rejected,17 of 17 checks as expected,PASS
+UT-F01,FS-01,Unit,Statement,Read normal lines,Test data created in the test file,"CRLF, empty line, exact fit, no final newline",text without the line ending,4 of 4 checks as expected,PASS
+UT-F02,GR-06,Unit,BVA,Reject bad lines,Test data created in the test file,"line one character too long, line with a NUL byte",LINE_BAD and the next line is still read,2 of 2 checks as expected,PASS
+UT-F03,FR-10,Unit,Statement,Detect the end of input,Test data created in the test file,end of the file,LINE_END,1 of 1 checks as expected,PASS
+UT-F04,FS-01,Unit,EP,Load valid records,Test data created in the test file,"active and disabled, SP and NP, 0.00 and 99999.99",fields stored correctly,3 of 3 checks as expected,PASS
+UT-F05,FS-01,Unit,Statement,Clear old data before loading,Test data created in the test file,"load a file, then a header only",no account remains,1 of 1 checks as expected,PASS
+UT-F06,FS-01,Unit,EP,Reject damaged records,Test data created in the test file,18 records with one fault each,FILE_RECORD at line 3,18 of 18 checks as expected,PASS
+UT-F07,FS-01,Unit,EP,Reject a bad header,Test data created in the test file,"empty file, other header",FILE_RECORD at line 1,2 of 2 checks as expected,PASS
+UT-F08,FS-01,Unit,EP,Report a missing file,Test data created in the test file,path that does not exist,FILE_OPEN,1 of 1 checks as expected,PASS
+UT-F09,FS-01,Unit,Statement,Save accounts,Test data created in the test file,"unsorted accounts, one deleted",ascending order without the deleted account,3 of 3 checks as expected,PASS
+UT-F10,FS-03,Unit,EP,Save an empty history,Test data created in the test file,no records,header only,1 of 1 checks as expected,PASS
+UT-F11,FS-03,Unit,EP,Write each record type,Test data created in the test file,one record of each command,only the fields of that command are filled,2 of 2 checks as expected,PASS
+UT-F12,FS-01,Unit,Failure,Keep files when saving fails,Test data created in the test file,history folder does not exist,FILE_SAVE and accounts unchanged,2 of 2 checks as expected,PASS
+UT-F13,FS-01,Unit,"BVA, Mutation",Accept the largest transaction count,Test data created in the test file,count with 18 digits,accepted,1 of 1 checks as expected,PASS
+UT-T01,GR-05,Unit,EP,Fee of each plan,Test data created in the test file,SP and NP account,5 and 10 kurus,2 of 2 checks as expected,PASS
+UT-T02,FR-02,Unit,EP,Accept a withdrawal,Test data created in the test file,200.00 from 10000.00 on SP,9799.95 and count 1,3 of 3 checks as expected,PASS
+UT-T03,FR-05,Unit,EP,Accept a deposit,Test data created in the test file,200.00 to 10000.00 on NP,10199.90 and count 1,2 of 2 checks as expected,PASS
+UT-T04,FR-03,Unit,"EP, Data flow",Accept a transfer,Test data created in the test file,100.00 from SP,"source pays 100.05, target receives 100.00",4 of 4 checks as expected,PASS
+UT-T05,FR-04,Unit,EP,Accept a bill payment,Test data created in the test file,50.00 to CQ,50.05 deducted and only the CQ total grows,3 of 3 checks as expected,PASS
+UT-T06,FS-03,Unit,Statement,Record accepted changes,Test data created in the test file,"transfer, then paybill",two records in order,3 of 3 checks as expected,PASS
+UT-T07,GR-04,Unit,BVA,Withdrawal limit over two accounts,Test data created in the test file,"300.00, 200.00, 0.01","accept, accept, LIMIT",2 of 2 checks as expected,PASS
+UT-T08,GR-04,Unit,"BVA, Data flow",Transfer limit,Test data created in the test file,"1000.00, 0.01","accept, LIMIT",2 of 2 checks as expected,PASS
+UT-T09,GR-04,Unit,BVA,Limit for each company,Test data created in the test file,"EC 2000.00, EC 0.01, FI 2000.00","accept, LIMIT, accept",3 of 3 checks as expected,PASS
+UT-T10,GR-04,Unit,EP,Admin exemption,Test data created in the test file,admin withdraws 500.01,accepted,1 of 1 checks as expected,PASS
+UT-T11,GR-05,Unit,"BVA, Data flow",Balance after the fee,Test data created in the test file,500.00 from 500.05 and from 500.04,"accept, FUNDS without changes",5 of 5 checks as expected,PASS
+UT-T12,GR-03,Unit,BVA,Deposit near the limits,Test data created in the test file,"to 99999.99, one kurus more, 0.04 to 0.00","accept, MAX_BALANCE, FUNDS",3 of 3 checks as expected,PASS
+UT-T13,GR-03,Unit,BVA,Target near the maximum,Test data created in the test file,"target to 99999.99, then 0.01","accept, MAX_BALANCE and source unchanged",3 of 3 checks as expected,PASS
+UT-T14,GR-03,Unit,"EP, Data flow",Reject bad initiating accounts,Test data created in the test file,"missing, new, other owner, disabled",matching error in all four commands,4 of 4 checks as expected,PASS
+UT-T15,FR-03,Unit,"EP, Data flow",Reject bad targets,Test data created in the test file,"missing, new, disabled, same account",matching error,4 of 4 checks as expected,PASS
+UT-T16,GR-02,Unit,BVA,Reject zero,Test data created in the test file,0 in all four commands,ZERO_AMOUNT,1 of 1 checks as expected,PASS
+UT-T17,GR-06,Unit,State,Keep data after rejections,Test data created in the test file,state after UT-T14 to UT-T16,nothing changed,1 of 1 checks as expected,PASS
+UT-T18,FR-01,Unit,EP,Owner name of an admin,Test data created in the test file,wrong and right owner,"OWNER_MISMATCH, accept",2 of 2 checks as expected,PASS
+UT-A01,FR-06,Unit,"EP, Path",Create an account,Test data created in the test file,"number 10, Can, 123.45",active SP account with count 1 and a record,3 of 3 checks as expected,PASS
+UT-A02,FR-06,Unit,"EP, Path",Reject a used number,Test data created in the test file,number of an active and a disabled account,NUMBER_IN_USE,2 of 2 checks as expected,PASS
+UT-A03,GR-03,Unit,"BVA, Path",Initial balance limits,Test data created in the test file,"100000.00, 99999.99, 0.00","MAX_BALANCE, accept, accept",4 of 4 checks as expected,PASS
+UT-A04,FR-06,Unit,State,Lock a new account,Test data created in the test file,"delete, disable, changeplan",NEW_ACCOUNT,1 of 1 checks as expected,PASS
+UT-A05,FR-07,Unit,EP,Delete accounts,Test data created in the test file,"active with balance, disabled, already deleted","accept, accept, NOT_FOUND",3 of 3 checks as expected,PASS
+UT-A06,FR-07,Unit,"State, Path",Keep a deleted number reserved,Test data created in the test file,create with the deleted number,NUMBER_DELETED,1 of 1 checks as expected,PASS
+UT-A07,FR-08,Unit,EP,Disable an account,Test data created in the test file,"active, then again","accept with count 1, DISABLED",2 of 2 checks as expected,PASS
+UT-A08,FR-09,Unit,"EP, Path",Change the plan,Test data created in the test file,"SP, repeated, NP, disabled, missing","accept, ALREADY_NP, ALREADY_NP, DISABLED, NOT_FOUND",5 of 5 checks as expected,PASS
+UT-A09,FR-01,Unit,EP,Owner check,Test data created in the test file,"right name, other case, missing account, standard session",only the exact owner is accepted,4 of 4 checks as expected,PASS
+UT-A10,GR-06,Unit,EP,Wrong owner in admin commands,Test data created in the test file,"delete, disable, changeplan with another name",OWNER_MISMATCH and no record,2 of 2 checks as expected,PASS
+UT-S01,FR-01,Unit,Decision,Permissions before login,Test data created in the test file,all ten commands,only login is allowed,10 of 10 checks as expected,PASS
+UT-S02,FR-01,Unit,"Decision, Condition",Permissions in a standard session,Test data created in the test file,all ten commands,admin commands give PERMISSION,10 of 10 checks as expected,PASS
+UT-S03,FR-01,Unit,"Decision, Condition",Permissions in an admin session,Test data created in the test file,all ten commands,all allowed except login,10 of 10 checks as expected,PASS
+UT-S04,FR-01,Unit,"EP, Condition",Reject a login,Test data created in the test file,"unknown name, only disabled accounts, other case",LOGIN_FAILED,3 of 3 checks as expected,PASS
+UT-S05,FR-01,Unit,BVA,Accept a login,Test data created in the test file,"active account at 99999, admin",accepted,2 of 2 checks as expected,PASS
+UT-S06,GR-04,Unit,BVA,Limit check,Test data created in the test file,"499.99, 500.00, 500.01, admin","accept, accept, LIMIT, accept",4 of 4 checks as expected,PASS
+UT-S07,FS-03,Unit,Loop,Grow the history,Test data created in the test file,40 records,all kept in order,1 of 1 checks as expected,PASS
+UT-S08,FR-10,Unit,Statement,Clear the session,Test data created in the test file,used session,all fields reset,1 of 1 checks as expected,PASS
+UT-S09,GR-06,Unit,Output,Texts for every error code,Test data created in the test file,all error codes,each has a unique name and a message,2 of 2 checks as expected,PASS
+LP-01,FS-01,Unit,Loop,read_line with zero iterations,Test data created in the test file,line break only,empty text,1 of 1 checks as expected,PASS
+LP-02,FS-01,Unit,Loop,read_line with one iteration,Test data created in the test file,a,a,1 of 1 checks as expected,PASS
+LP-03,FS-01,Unit,Loop,read_line with two iterations,Test data created in the test file,ab,ab,1 of 1 checks as expected,PASS
+LP-04,FS-01,Unit,Loop,read_line with many iterations,Test data created in the test file,withdrawal,withdrawal,1 of 1 checks as expected,PASS
+LP-05,FS-01,Unit,Loop,load_accounts with one iteration,Test data created in the test file,header only,no account,1 of 1 checks as expected,PASS
+LP-06,FS-01,Unit,Loop,load_accounts with two iterations,Test data created in the test file,1 record,1 account,1 of 1 checks as expected,PASS
+LP-07,FS-01,Unit,Loop,load_accounts with three iterations,Test data created in the test file,2 records,2 accounts,1 of 1 checks as expected,PASS
+LP-08,FS-01,Unit,Loop,load_accounts with many iterations,Test data created in the test file,50 records,50 accounts,1 of 1 checks as expected,PASS
+IT-01,FR-01,Integration,Gray box,Load a file and log in,Three accounts in a new accounts.csv,accounts.csv with three accounts,session starts,4 of 4 checks as expected,PASS
+IT-02,FR-03,Integration,Gray box,Transfer through all modules,Three accounts in a new accounts.csv,100.00 from 00001 to 00002,two accounts updated and one history row,3 of 3 checks as expected,PASS
+IT-03,GR-06,Integration,Gray box,Rejections across modules,Three accounts in a new accounts.csv,"disabled target, other owner",errors and an empty history,2 of 2 checks as expected,PASS
+IT-04,GR-05,Integration,Gray box,Fee after a plan change,Three accounts in a new accounts.csv,"withdraw, changeplan, withdraw","0.05, then 0.10, count 3",2 of 2 checks as expected,PASS
+IT-05,FR-06,Integration,Gray box,Admin changes reach transactions,Three accounts in a new accounts.csv,"create, disable, delete","locked or disabled at once, history in order",4 of 4 checks as expected,PASS
+IT-06,FR-06,Integration,Gray box,Reload saved data,Three accounts in a new accounts.csv,load the saved file,changes are read back and the new account works,2 of 2 checks as expected,PASS
+ST-01,FR-01,System,Functionality,Commands before login,New folder with accounts of Section 4.1 unless the input says otherwise,"nine commands, then login",NOT_LOGGED_IN nine times,1 of 1 checks as expected,PASS
+ST-02,FR-01,System,Functionality,Failed login,New folder with accounts of Section 4.1 unless the input says otherwise,"unknown and disabled names, then Ahmet","LOGIN_FAILED, then accepted",1 of 1 checks as expected,PASS
+ST-03,FR-01,System,Functionality,Second login,New folder with accounts of Section 4.1 unless the input says otherwise,login twice,ALREADY_LOGGED_IN and the session continues,1 of 1 checks as expected,PASS
+ST-04,FR-06,System,Functionality,Admin commands of a standard user,New folder with accounts of Section 4.1 unless the input says otherwise,"create, delete, disable, changeplan",PERMISSION,1 of 1 checks as expected,PASS
+ST-05,FS-03,System,Functionality,Session without changes,New folder with accounts of Section 4.1 unless the input says otherwise,"login, logout",history has only the header,2 of 2 checks as expected,PASS
+ST-06,FS-01,System,Functionality,Sort accounts,New folder with accounts of Section 4.1 unless the input says otherwise,unsorted file with CRLF,ascending order,1 of 1 checks as expected,PASS
+ST-07,FR-10,System,Robustness,Input ends early,New folder with accounts of Section 4.1 unless the input says otherwise,input cut at five places,exit code 2 and files untouched,5 of 5 checks as expected,PASS
+ST-08,FS-01,System,Failure,Missing accounts file,New folder with accounts of Section 4.1 unless the input says otherwise,no accounts.csv,FILE_OPEN and exit code 1,1 of 1 checks as expected,PASS
+ST-09,FS-01,System,"EP, Failure",Damaged accounts file,New folder with accounts of Section 4.1 unless the input says otherwise,six kinds of damage,FILE_RECORD and files untouched,6 of 6 checks as expected,PASS
+ST-10,FR-07,System,Functionality,Admin session,New folder with accounts of Section 4.1 unless the input says otherwise,"create, disable, delete, changeplan and rejections",answers and both files as calculated,3 of 3 checks as expected,PASS
+ST-11,FR-06,System,Functionality,Use a new account in the next session,New folder with accounts of Section 4.1 unless the input says otherwise,deposit 5.00 to 12.50,17.45,1 of 1 checks as expected,PASS
+ST-12,GR-04,System,Functionality,Limit after a new login,New folder with accounts of Section 4.1 unless the input says otherwise,500.00 in two sessions,both accepted,1 of 1 checks as expected,PASS
+ST-13,GR-06,System,Functionality,Error priority,New folder with accounts of Section 4.1 unless the input says otherwise,commands with several faults,only the first documented error,1 of 1 checks as expected,PASS
+ST-14,GR-06,System,Robustness,Unexpected commands,New folder with accounts of Section 4.1 unless the input says otherwise,"unknown, empty and 400 characters",UNKNOWN_COMMAND,1 of 1 checks as expected,PASS
+ST-15,FR-01,System,EP,Malformed login,New folder with accounts of Section 4.1 unless the input says otherwise,"mode boss, name with a comma","BAD_MODE, BAD_NAME",1 of 1 checks as expected,PASS
+EP-01,GR-01,System,EP,Account number classes,New folder with accounts of Section 4.1 unless the input says otherwise,"valid, short, long, letters, empty, sign, unknown, other owner",one expected answer for each class,8 of 8 checks as expected,PASS
+EP-02,GR-02,System,EP,Amount classes,New folder with accounts of Section 4.1 unless the input says otherwise,"integers, decimals, zero, letters, signs, spaces, huge",one expected answer for each class,14 of 14 checks as expected,PASS
+EP-03,FR-04,System,EP,Company classes,New folder with accounts of Section 4.1 unless the input says otherwise,"EC, CQ, FI, ec, XX, empty",accepted or BAD_COMPANY,6 of 6 checks as expected,PASS
+EP-04,GR-01,System,EP,Name classes,New folder with accounts of Section 4.1 unless the input says otherwise,"normal, inner space, spaces only, empty, comma, quote",accepted or BAD_NAME,6 of 6 checks as expected,PASS
+BV-01,GR-01,System,BVA,Account number limits,New folder with accounts of Section 4.1 unless the input says otherwise,"00000, 99998, 99999","BAD_ACCOUNT, accept, accept",2 of 2 checks as expected,PASS
+BV-02,GR-01,System,BVA,Name length,New folder with accounts of Section 4.1 unless the input says otherwise,"1, 19, 20, 21 characters",only 21 is rejected,4 of 4 checks as expected,PASS
+BV-03,GR-04,System,BVA,Withdrawal limit over several commands,New folder with accounts of Section 4.1 unless the input says otherwise,"499.99, 500.00, 500.01 in total",only the last is rejected,1 of 1 checks as expected,PASS
+BV-04,GR-04,System,BVA,Transfer limit over several commands,New folder with accounts of Section 4.1 unless the input says otherwise,"999.99, 1000.00, 1000.01 in total",only the last is rejected,1 of 1 checks as expected,PASS
+BV-05,GR-04,System,BVA,Bill limit over several commands,New folder with accounts of Section 4.1 unless the input says otherwise,"1999.99, 2000.00, 2000.01 for EC, 2000.00 for CQ",only 2000.01 is rejected,1 of 1 checks as expected,PASS
+BV-06,GR-06,System,BVA,Limit after a rejection,New folder with accounts of Section 4.1 unless the input says otherwise,"400, 200, 100","accept, LIMIT, accept",1 of 1 checks as expected,PASS
+BV-07,GR-05,System,BVA,Balance around amount and fee,New folder with accounts of Section 4.1 unless the input says otherwise,"500.04 to 500.06 on SP, 500.09 and 500.10 on NP",FUNDS below the exact sum,5 of 5 checks as expected,PASS
+BV-08,GR-03,System,BVA,Deposit near the maximum,New folder with accounts of Section 4.1 unless the input says otherwise,"1.03, 1.04, 1.05 to 99999.00",only 1.05 is rejected,3 of 3 checks as expected,PASS
+BV-09,FR-05,System,BVA,Deposit around the fee,New folder with accounts of Section 4.1 unless the input says otherwise,"0.04, 0.05, 0.06 to 0.00",only 0.04 is rejected,3 of 3 checks as expected,PASS
+BV-10,GR-03,System,BVA,Initial balance,New folder with accounts of Section 4.1 unless the input says otherwise,"0, 99999.98, 99999.99, 100000",only 100000 is rejected,4 of 4 checks as expected,PASS
+BV-11,GR-03,System,BVA,Transfer to a nearly full account,New folder with accounts of Section 4.1 unless the input says otherwise,"9.98, 9.99, 10 to 99990.00",only 10 is rejected,3 of 3 checks as expected,PASS
+OUT-01,FS-01,System,Output,Status and plan values,New folder with accounts of Section 4.1 unless the input says otherwise,disable an account and log out,"A, D, SP and NP are written",1 of 1 checks as expected,PASS
+OUT-02,FR-02,System,Output,Message formats,New folder with accounts of Section 4.1 unless the input says otherwise,accepted and rejected withdrawal,"fee and balance shown, error code shown",2 of 2 checks as expected,PASS
+RT-01,GR-06,System,Shotgun,Random sessions against a model,New folder with accounts of Section 4.1 unless the input says otherwise,200 sessions with seed 20261225,answers and both files equal the model,1 of 1 checks as expected,PASS
+AT-01,FR-10,Acceptance,Acceptance,Customer scenario of Section 4.3,New folder with accounts of Section 4.1 unless the input says otherwise,the documented session,files equal the assignment,3 of 3 checks as expected,PASS
+AT-02,FR-07,Acceptance,Acceptance,Admin scenario,New folder with accounts of Section 4.1 unless the input says otherwise,"create, withdraw, changeplan, disable, delete",files equal the calculated values,3 of 3 checks as expected,PASS
+SM-01,FR-10,System,Smoke,Fast check after a build,New folder with accounts of Section 4.1 unless the input says otherwise,the session of Section 4.3,files equal the assignment,1 of 1 checks as expected,PASS

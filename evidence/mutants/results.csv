@@ -1,0 +1,13 @@
+id,author,type,file,result,killed_by,first_difference
+M-M1,Emin,value,src/models.h,KILLED,AT-01 BV-03 OUT-02 RT-01 SM-01 UT-T07,UT-T07: 500.01 is rejected
+M-M2,Emin,decision,src/transaction.c,KILLED,BV-11 UT-T13,UT-T13: target may reach 99999.99
+M-M3,Emin,statement,src/transaction.c,KILLED,AT-01 IT-02 RT-01 SM-01 UT-T04 UT-T13,UT-T04: source pays the amount and the fee
+M-E1,Eren,value,src/models.h,KILLED,BV-02 RT-01 UT-V14,UT-V14: 123456789012345678901
+M-E2,Eren,decision,src/file_io.c,KILLED,UT-F13,UT-F13: a count with 18 digits is accepted
+M-E3,Eren,statement,src/file_io.c,KILLED,IT-01 IT-03 IT-04 IT-06 LP-07 LP-08 ST-02 UT-F05 UT-F06 UT-F09 UT-F12 UT-F13,LP-07: every record is loaded
+M-F1,Feyza,value,src/account.c,KILLED,AT-02 RT-01 ST-10 ST-11 UT-A01,UT-A01: active SP account with count 1
+M-F2,Feyza,decision,src/account.c,KILLED,BV-10 UT-A03,UT-A03: 99999.99 is accepted
+M-F3,Feyza,statement,src/account.c,KILLED,IT-05 IT-06 RT-01 ST-10 ST-11 UT-A04,UT-A04: no command may use an account created this session
+M-R1,Ruken,value,src/session.c,EQUIVALENT,,
+M-R2,Ruken,decision,src/session.c,KILLED,BV-03 BV-04 BV-05 BV-06 BV-07 RT-01 ST-12 UT-S06 UT-T07 UT-T08 UT-T09 UT-T11,UT-S06: exactly the limit
+M-R3,Ruken,statement,src/session.c,KILLED,AT-01 AT-02 BV-01 BV-02 BV-03 BV-04 BV-05 BV-06 BV-07 BV-08 BV-09 BV-10 BV-11 EP-01 EP-02 EP-03 EP-04 IT-02 IT-03 IT-06 OUT-02 RT-01 SM-01 ST-01 ST-02 ST-03 ST-04 ST-05 ST-06 ST-10 ST-11 ST-12 ST-13 ST-14 ST-15 UT-S05,"UT-S05: one active account is enough, even the last one"

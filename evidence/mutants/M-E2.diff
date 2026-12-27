@@ -1,0 +1,11 @@
+--- src/file_io.c
++++ src/file_io.c (M-E2)
+@@ -79,7 +79,7 @@
+     size_t length = strlen(text);
+     long long value = 0;
+ 
+-    if (length == 0 || length > MAX_COUNT_DIGITS) {
++    if (length == 0 || length >= MAX_COUNT_DIGITS) {
+         return false;
+     }
+     for (size_t i = 0; i < length; i++) {

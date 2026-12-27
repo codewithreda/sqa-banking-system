@@ -1,0 +1,138 @@
+        -:    0:Source:src/session.c
+        -:    0:Graph:build/session.gcno
+        -:    0:Data:build/session.gcda
+        -:    0:Runs:1
+        -:    1:#include "session.h"
+        -:    2:
+        -:    3:#include <stdlib.h>
+        -:    4:#include <string.h>
+        -:    5:
+function is_admin_command called 2434 returned 100% blocks executed 100%
+     2434:    6:static bool is_admin_command(Command command)
+        -:    7:{
+     4489:    8:    return command == CMD_CREATE || command == CMD_DELETE ||
+branch  0 taken 2234
+branch  1 taken 200
+branch  2 taken 2055
+branch  3 taken 179
+     2055:    9:           command == CMD_DISABLE || command == CMD_CHANGEPLAN;
+branch  0 taken 160
+branch  1 taken 1895
+        -:   10:}
+        -:   11:
+function session_check_command called 2917 returned 100% blocks executed 100%
+     2917:   12:ErrorCode session_check_command(const Session *session, Command command)
+        -:   13:{
+     2917:   14:    if (command == CMD_LOGIN) {
+branch  0 taken 2453
+branch  1 taken 464
+      464:   15:        return session->role == ROLE_NONE ? OK : ERR_ALREADY_LOGGED_IN;
+        -:   16:    }
+     2453:   17:    if (session->role == ROLE_NONE) {
+branch  0 taken 2434
+branch  1 taken 19
+       19:   18:        return ERR_NOT_LOGGED_IN;
+        -:   19:    }
+     2434:   20:    if (is_admin_command(command) && session->role != ROLE_ADMIN) {
+branch  0 taken 727
+branch  1 taken 1707
+branch  2 taken 290
+branch  3 taken 437
+      437:   21:        return ERR_PERMISSION;
+        -:   22:    }
+     1997:   23:    return OK;
+     2917:   24:}
+        -:   25:
+function has_active_account called 192 returned 100% blocks executed 100%
+      192:   26:static bool has_active_account(const Bank *bank, const char *owner)
+        -:   27:{
+   600490:   28:    for (int id = 1; id <= MAX_ACCOUNT_ID; id++) {
+branch  0 taken 5
+branch  1 taken 600485
+   600485:   29:        const Account *account = &bank->slots[id];
+   600485:   30:        if (account->state == SLOT_USED && account->active &&
+branch  0 taken 407
+branch  1 taken 600078
+branch  2 taken 324
+branch  3 taken 83
+branch  4 taken 137
+branch  5 taken 187
+      324:   31:            strcmp(account->owner, owner) == 0) {
+      187:   32:            return true;
+        -:   33:        }
+   600298:   34:    }
+        5:   35:    return false;
+      192:   36:}
+        -:   37:
+function session_login called 294 returned 100% blocks executed 100%
+      294:   38:ErrorCode session_login(Session *session, const Bank *bank, Role role, const char *owner)
+        -:   39:{
+      294:   40:    if (role == ROLE_STANDARD && !has_active_account(bank, owner)) {
+branch  0 taken 192
+branch  1 taken 102
+branch  2 taken 187
+branch  3 taken 5
+        5:   41:        return ERR_LOGIN_FAILED;
+        -:   42:    }
+      289:   43:    session_clear(session);
+      289:   44:    session->role = role;
+      289:   45:    if (role == ROLE_STANDARD) {
+branch  0 taken 102
+branch  1 taken 187
+      187:   46:        strcpy(session->owner, owner);
+      187:   47:    }
+      289:   48:    return OK;
+      294:   49:}
+        -:   50:
+function session_clear called 610 returned 100% blocks executed 100%
+      610:   51:void session_clear(Session *session)
+        -:   52:{
+      610:   53:    free(session->history);
+      610:   54:    memset(session, 0, sizeof *session);
+      610:   55:}
+        -:   56:
+function session_check_limit called 336 returned 100% blocks executed 100%
+      336:   57:ErrorCode session_check_limit(const Session *session, Money total,
+        -:   58:                              Money amount, Money limit)
+        -:   59:{
+      336:   60:    if (session->role == ROLE_ADMIN) {
+branch  0 taken 70
+branch  1 taken 266
+       70:   61:        return OK;
+        -:   62:    }
+      266:   63:    if (total + amount > limit) {
+branch  0 taken 72
+branch  1 taken 194
+       72:   64:        return ERR_LIMIT;
+        -:   65:    }
+      194:   66:    return OK;
+      336:   67:}
+        -:   68:
+function session_reserve_record called 410 returned 100% blocks executed 88%
+      410:   69:ErrorCode session_reserve_record(Session *session)
+        -:   70:{
+      410:   71:    if (session->history_count < session->history_capacity) {
+branch  0 taken 211
+branch  1 taken 199
+      211:   72:        return OK;
+        -:   73:    }
+      199:   74:    size_t capacity = session->history_capacity == 0 ? 16 : session->history_capacity * 2;
+branch  0 taken 2
+branch  1 taken 197
+      199:   75:    Record *history = realloc(session->history, capacity * sizeof *history);
+      199:   76:    if (history == NULL) {
+branch  0 taken 199
+branch  1 taken 0
+    #####:   77:        return ERR_MEMORY;
+        -:   78:    }
+      199:   79:    session->history = history;
+      199:   80:    session->history_capacity = capacity;
+      199:   81:    return OK;
+      410:   82:}
+        -:   83:
+function session_add_record called 410 returned 100% blocks executed 100%
+      410:   84:void session_add_record(Session *session, const Record *record)
+        -:   85:{
+      410:   86:    session->history[session->history_count] = *record;
+      410:   87:    session->history_count++;
+      410:   88:}

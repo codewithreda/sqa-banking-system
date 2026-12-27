@@ -1,0 +1,406 @@
+        -:    0:Source:src/file_io.c
+        -:    0:Graph:build/file_io.gcno
+        -:    0:Data:build/file_io.gcda
+        -:    0:Runs:1
+        -:    1:#include "file_io.h"
+        -:    2:
+        -:    3:#include <stdlib.h>
+        -:    4:#include <string.h>
+        -:    5:
+        -:    6:#ifdef _WIN32
+        -:    7:#include <windows.h>
+        -:    8:#endif
+        -:    9:
+        -:   10:#include "validation.h"
+        -:   11:
+        -:   12:#define ACCOUNTS_HEADER "account_id,owner,status,balance,plan,transaction_count"
+        -:   13:#define HISTORY_HEADER  "command,account_id,target_id,owner,amount,company"
+        -:   14:#define FIELD_COUNT 6
+        -:   15:#define MAX_COUNT_DIGITS 18
+        -:   16:
+        -:   17:
+        -:   18:
+function read_line called 10825 returned 100% blocks executed 100%
+    10825:   19:LineStatus read_line(FILE *file, char *buffer, size_t size)
+        -:   20:{
+    10825:   21:    size_t length = 0;
+    10825:   22:    bool bad = false;
+    10825:   23:    int c = fgetc(file);
+        -:   24:
+    10825:   25:    if (c == EOF) {
+branch  0 taken 10521
+branch  1 taken 304
+      304:   26:        return LINE_END;
+        -:   27:    }
+   167682:   28:    while (c != EOF && c != '\n') {
+branch  0 taken 2
+branch  1 taken 167680
+branch  2 taken 157161
+branch  3 taken 10521
+   157161:   29:        if (c == '\0' || length + 1 >= size) {
+branch  0 taken 157160
+branch  1 taken 1
+branch  2 taken 8021
+branch  3 taken 149139
+     8022:   30:            bad = true;
+     8022:   31:        } else {
+   149139:   32:            buffer[length] = (char)c;
+   149139:   33:            length++;
+        -:   34:        }
+   157161:   35:        c = fgetc(file);
+        -:   36:    }
+    10521:   37:    if (length > 0 && buffer[length - 1] == '\r') {
+branch  0 taken 10213
+branch  1 taken 308
+branch  2 taken 10208
+branch  3 taken 5
+        5:   38:        length--;
+        5:   39:    }
+    10521:   40:    buffer[length] = '\0';
+    10521:   41:    return bad ? LINE_BAD : LINE_OK;
+    10825:   42:}
+        -:   43:
+function split_fields called 1566 returned 100% blocks executed 100%
+     1566:   44:static bool split_fields(char *line, char *fields[FIELD_COUNT])
+        -:   45:{
+     1566:   46:    int count = 1;
+        -:   47:
+     1566:   48:    fields[0] = line;
+    40152:   49:    for (char *c = line; *c != '\0'; c++) {
+branch  0 taken 38587
+branch  1 taken 1565
+    38587:   50:        if (*c == ',') {
+branch  0 taken 30768
+branch  1 taken 7819
+     7819:   51:            if (count == FIELD_COUNT) {
+branch  0 taken 1
+branch  1 taken 7818
+        1:   52:                return false;
+        -:   53:            }
+     7818:   54:            *c = '\0';
+     7818:   55:            fields[count] = c + 1;
+     7818:   56:            count++;
+     7818:   57:        }
+    38586:   58:    }
+     1565:   59:    return count == FIELD_COUNT;
+     1566:   60:}
+        -:   61:
+function parse_balance called 1553 returned 100% blocks executed 100%
+     1553:   62:static bool parse_balance(const char *text, Money *balance)
+        -:   63:{
+     1553:   64:    const char *point = strchr(text, '.');
+        -:   65:    Money value;
+        -:   66:
+     1553:   67:    if (point == NULL || strlen(point) != 3) {
+branch  0 taken 1552
+branch  1 taken 1
+branch  2 taken 2
+branch  3 taken 1550
+        3:   68:        return false;
+        -:   69:    }
+     1550:   70:    if (!parse_amount(text, &value) || value > MAX_BALANCE) {
+branch  0 taken 1549
+branch  1 taken 1
+branch  2 taken 1
+branch  3 taken 1548
+        2:   71:        return false;
+        -:   72:    }
+     1548:   73:    *balance = value;
+     1548:   74:    return true;
+     1553:   75:}
+        -:   76:
+function parse_count called 1547 returned 100% blocks executed 100%
+     1547:   77:static bool parse_count(const char *text, long long *count)
+        -:   78:{
+     1547:   79:    size_t length = strlen(text);
+     1547:   80:    long long value = 0;
+        -:   81:
+     1547:   82:    if (length == 0 || length > MAX_COUNT_DIGITS) {
+branch  0 taken 1546
+branch  1 taken 1
+branch  2 taken 1
+branch  3 taken 1545
+        2:   83:        return false;
+        -:   84:    }
+     3106:   85:    for (size_t i = 0; i < length; i++) {
+branch  0 taken 1563
+branch  1 taken 1543
+     1563:   86:        if (text[i] < '0' || text[i] > '9') {
+branch  0 taken 1562
+branch  1 taken 1
+branch  2 taken 1
+branch  3 taken 1561
+        2:   87:            return false;
+        -:   88:        }
+     1561:   89:        value = value * 10 + (text[i] - '0');
+     1561:   90:    }
+     1543:   91:    *count = value;
+     1543:   92:    return true;
+     1547:   93:}
+        -:   94:
+function parse_record called 1566 returned 100% blocks executed 100%
+     1566:   95:static bool parse_record(char *line, Bank *bank)
+        -:   96:{
+        -:   97:    char *fields[FIELD_COUNT];
+     1566:   98:    Account account = {0};
+        -:   99:    int id;
+        -:  100:
+     1566:  101:    if (!split_fields(line, fields)) return false;
+branch  0 taken 5
+branch  1 taken 1561
+     1561:  102:    if (!parse_account_id(fields[0], &id)) return false;
+branch  0 taken 1559
+branch  1 taken 2
+     1559:  103:    if (bank->slots[id].state != SLOT_EMPTY) return false;
+branch  0 taken 2
+branch  1 taken 1557
+     1557:  104:    if (!is_valid_name(fields[1])) return false;
+branch  0 taken 1556
+branch  1 taken 1
+        -:  105:
+     1556:  106:    if (strcmp(fields[2], "A") == 0) account.active = true;
+branch  0 taken 333
+branch  1 taken 1223
+      333:  107:    else if (strcmp(fields[2], "D") == 0) account.active = false;
+branch  0 taken 3
+branch  1 taken 330
+        3:  108:    else return false;
+        -:  109:
+     1553:  110:    if (!parse_balance(fields[3], &account.balance)) return false;
+branch  0 taken 1548
+branch  1 taken 5
+        -:  111:
+     1548:  112:    if (strcmp(fields[4], "SP") == 0) account.plan = PLAN_SP;
+branch  0 taken 699
+branch  1 taken 849
+      699:  113:    else if (strcmp(fields[4], "NP") == 0) account.plan = PLAN_NP;
+branch  0 taken 1
+branch  1 taken 698
+        1:  114:    else return false;
+        -:  115:
+     1547:  116:    if (!parse_count(fields[5], &account.transaction_count)) return false;
+branch  0 taken 1543
+branch  1 taken 4
+        -:  117:
+     1543:  118:    account.state = SLOT_USED;
+     1543:  119:    strcpy(account.owner, fields[1]);
+     1543:  120:    bank->slots[id] = account;
+     1543:  121:    return true;
+     1566:  122:}
+        -:  123:
+function load_accounts called 325 returned 100% blocks executed 94%
+      325:  124:ErrorCode load_accounts(Bank *bank, const char *path, int *bad_line)
+        -:  125:{
+        -:  126:    char line[LINE_SIZE];
+        -:  127:    LineStatus status;
+      325:  128:    int line_number = 1;
+      325:  129:    ErrorCode error = OK;
+      325:  130:    FILE *file = fopen(path, "rb");
+        -:  131:
+      325:  132:    memset(bank, 0, sizeof *bank);
+      325:  133:    if (file == NULL) {
+branch  0 taken 323
+branch  1 taken 2
+        2:  134:        return ERR_FILE_OPEN;
+        -:  135:    }
+        -:  136:
+      323:  137:    status = read_line(file, line, sizeof line);
+      323:  138:    if (status != LINE_OK || strcmp(line, ACCOUNTS_HEADER) != 0) {
+branch  0 taken 322
+branch  1 taken 1
+branch  2 taken 2
+branch  3 taken 320
+        3:  139:        error = ERR_FILE_RECORD;
+        3:  140:    }
+     1889:  141:    while (error == OK) {
+branch  0 taken 26
+branch  1 taken 1863
+     1863:  142:        status = read_line(file, line, sizeof line);
+     1863:  143:        if (status == LINE_END) {
+branch  0 taken 297
+branch  1 taken 1566
+      297:  144:            break;
+        -:  145:        }
+     1566:  146:        line_number++;
+     1566:  147:        if (status == LINE_BAD || !parse_record(line, bank)) {
+branch  0 taken 1566
+branch  1 taken 0
+branch  2 taken 1543
+branch  3 taken 23
+       23:  148:            error = ERR_FILE_RECORD;
+       23:  149:        }
+        -:  150:    }
+        -:  151:
+      323:  152:    if (ferror(file)) {
+branch  0 taken 323
+branch  1 taken 0
+    #####:  153:        error = ERR_FILE_OPEN;
+    #####:  154:    }
+      323:  155:    fclose(file);
+      323:  156:    if (error == ERR_FILE_RECORD) {
+branch  0 taken 297
+branch  1 taken 26
+       26:  157:        *bad_line = line_number;
+       26:  158:    }
+      323:  159:    return error;
+      325:  160:}
+        -:  161:
+function write_money called 1758 returned 100% blocks executed 100%
+     1758:  162:static void write_money(FILE *file, Money amount)
+        -:  163:{
+     1758:  164:    fprintf(file, "%lld.%02lld", amount / 100, amount % 100);
+     1758:  165:}
+        -:  166:
+function write_accounts called 286 returned 100% blocks executed 100%
+      286:  167:static void write_accounts(FILE *file, const Bank *bank)
+        -:  168:{
+      286:  169:    fprintf(file, "%s\n", ACCOUNTS_HEADER);
+ 28600000:  170:    for (int id = 1; id <= MAX_ACCOUNT_ID; id++) {
+branch  0 taken 28599714
+branch  1 taken 286
+ 28599714:  171:        const Account *account = &bank->slots[id];
+ 28599714:  172:        if (account->state != SLOT_USED) {
+branch  0 taken 28598263
+branch  1 taken 1451
+ 28598263:  173:            continue;
+        -:  174:        }
+     1451:  175:        fprintf(file, "%05d,%s,%c,", id, account->owner, account->active ? 'A' : 'D');
+     1451:  176:        write_money(file, account->balance);
+     2902:  177:        fprintf(file, ",%s,%lld\n", account->plan == PLAN_SP ? "SP" : "NP",
+     1451:  178:                account->transaction_count);
+     1451:  179:    }
+      286:  180:}
+        -:  181:
+function write_record called 349 returned 100% blocks executed 100%
+      349:  182:static void write_record(FILE *file, const Record *record)
+        -:  183:{
+      349:  184:    bool has_target = record->command == CMD_TRANSFER;
+      349:  185:    bool has_owner = record->command == CMD_CREATE;
+      349:  186:    bool has_company = record->command == CMD_PAYBILL;
+      580:  187:    bool has_amount = has_target || has_owner || has_company ||
+branch  0 taken 322
+branch  1 taken 27
+branch  2 taken 293
+branch  3 taken 29
+branch  4 taken 231
+branch  5 taken 62
+      231:  188:                      record->command == CMD_WITHDRAWAL || record->command == CMD_DEPOSIT;
+branch  0 taken 68
+branch  1 taken 163
+        -:  189:
+      349:  190:    fprintf(file, "%s,%05d,", command_name(record->command), record->account_id);
+      349:  191:    if (has_target) fprintf(file, "%05d", record->target_id);
+branch  0 taken 322
+branch  1 taken 27
+      349:  192:    fprintf(file, ",%s,", has_owner ? record->owner : "");
+branch  0 taken 29
+branch  1 taken 320
+      349:  193:    if (has_amount) write_money(file, record->amount);
+branch  0 taken 42
+branch  1 taken 307
+      349:  194:    fprintf(file, ",%s\n", has_company ? company_name(record->company) : "");
+branch  0 taken 62
+branch  1 taken 287
+      349:  195:}
+        -:  196:
+function write_history called 285 returned 100% blocks executed 100%
+      285:  197:static void write_history(FILE *file, const Session *session)
+        -:  198:{
+      285:  199:    fprintf(file, "%s\n", HISTORY_HEADER);
+      634:  200:    for (size_t i = 0; i < session->history_count; i++) {
+branch  0 taken 349
+branch  1 taken 285
+      349:  201:        write_record(file, &session->history[i]);
+      349:  202:    }
+      285:  203:}
+        -:  204:
+function temporary_path called 572 returned 100% blocks executed 100%
+      572:  205:static char *temporary_path(const char *path)
+        -:  206:{
+      572:  207:    size_t length = strlen(path);
+      572:  208:    char *result = malloc(length + sizeof ".tmp");
+        -:  209:
+      572:  210:    if (result != NULL) {
+branch  0 taken 0
+branch  1 taken 572
+      572:  211:        memcpy(result, path, length);
+      572:  212:        memcpy(result + length, ".tmp", sizeof ".tmp");
+      572:  213:    }
+      572:  214:    return result;
+        -:  215:}
+        -:  216:
+function close_file called 571 returned 100% blocks executed 100%
+      571:  217:static bool close_file(FILE *file)
+        -:  218:{
+      571:  219:    bool written = !ferror(file);
+      571:  220:    return fclose(file) == 0 && written;
+branch  0 taken 0
+branch  1 taken 571
+        -:  221:}
+        -:  222:
+function replace_file called 570 returned 100% blocks executed 100%
+      570:  223:static bool replace_file(const char *source, const char *destination)
+        -:  224:{
+        -:  225:#ifdef _WIN32
+        -:  226:    return MoveFileExA(source, destination, MOVEFILE_REPLACE_EXISTING) != 0;
+        -:  227:#else
+      570:  228:    return rename(source, destination) == 0;
+        -:  229:#endif
+        -:  230:}
+        -:  231:
+function write_accounts_file called 286 returned 100% blocks executed 75%
+      286:  232:static bool write_accounts_file(const char *path, const Bank *bank)
+        -:  233:{
+      286:  234:    FILE *file = fopen(path, "wb");
+      286:  235:    if (file == NULL) return false;
+branch  0 taken 286
+branch  1 taken 0
+      286:  236:    write_accounts(file, bank);
+      286:  237:    return close_file(file);
+      286:  238:}
+        -:  239:
+function write_history_file called 286 returned 100% blocks executed 100%
+      286:  240:static bool write_history_file(const char *path, const Session *session)
+        -:  241:{
+      286:  242:    FILE *file = fopen(path, "wb");
+      286:  243:    if (file == NULL) return false;
+branch  0 taken 285
+branch  1 taken 1
+      285:  244:    write_history(file, session);
+      285:  245:    return close_file(file);
+      286:  246:}
+        -:  247:
+function save_session called 286 returned 100% blocks executed 100%
+      286:  248:ErrorCode save_session(const Bank *bank, const Session *session,
+        -:  249:                       const char *accounts_path, const char *history_path)
+        -:  250:{
+      286:  251:    char *accounts_tmp = temporary_path(accounts_path);
+      286:  252:    char *history_tmp = temporary_path(history_path);
+      286:  253:    bool saved = false;
+        -:  254:
+      286:  255:    if (accounts_tmp != NULL && history_tmp != NULL) {
+branch  0 taken 286
+branch  1 taken 0
+branch  2 taken 0
+branch  3 taken 286
+      572:  256:        saved = write_accounts_file(accounts_tmp, bank) &&
+branch  0 taken 286
+branch  1 taken 0
+      286:  257:                write_history_file(history_tmp, session) &&
+branch  0 taken 285
+branch  1 taken 1
+      285:  258:                replace_file(history_tmp, history_path) &&
+branch  0 taken 0
+branch  1 taken 285
+      285:  259:                replace_file(accounts_tmp, accounts_path);
+      286:  260:        if (!saved) {
+branch  0 taken 285
+branch  1 taken 1
+        1:  261:            remove(accounts_tmp);
+        1:  262:            remove(history_tmp);
+        1:  263:        }
+      286:  264:    }
+      286:  265:    free(accounts_tmp);
+      286:  266:    free(history_tmp);
+      286:  267:    return saved ? OK : ERR_FILE_SAVE;
+        -:  268:}

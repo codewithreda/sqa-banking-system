@@ -1,0 +1,11 @@
+--- src/account.c
++++ src/account.c (M-F1)
+@@ -54,7 +54,7 @@
+     account->created_this_session = true;
+     account->plan = PLAN_SP;
+     account->balance = initial_balance;
+-    account->transaction_count = 1;
++    account->transaction_count = 0;
+ 
+     Record record = {0};
+     record.command = CMD_CREATE;

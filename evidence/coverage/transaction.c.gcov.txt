@@ -1,0 +1,258 @@
+        -:    0:Source:src/transaction.c
+        -:    0:Graph:build/transaction.gcno
+        -:    0:Data:build/transaction.gcda
+        -:    0:Runs:1
+        -:    1:#include "transaction.h"
+        -:    2:
+        -:    3:#include "account.h"
+        -:    4:#include "session.h"
+        -:    5:
+function calculate_fee called 683 returned 100% blocks executed 100%
+      683:    6:Money calculate_fee(const Account *account)
+        -:    7:{
+      683:    8:    return account->plan == PLAN_SP ? FEE_SP : FEE_NP;
+        -:    9:}
+        -:   10:
+function check_initiator called 980 returned 100% blocks executed 100%
+      980:   11:static ErrorCode check_initiator(const Bank *bank, const Session *session,
+        -:   12:                                 int id, const char *owner)
+        -:   13:{
+      980:   14:    ErrorCode error = authorize_account(bank, session, id, owner);
+      980:   15:    if (error != OK) {
+branch  0 taken 362
+branch  1 taken 618
+      362:   16:        return error;
+        -:   17:    }
+      618:   18:    if (!bank->slots[id].active) {
+branch  0 taken 527
+branch  1 taken 91
+       91:   19:        return ERR_DISABLED;
+        -:   20:    }
+      527:   21:    return OK;
+      980:   22:}
+        -:   23:
+function check_target called 114 returned 100% blocks executed 100%
+      114:   24:static ErrorCode check_target(const Bank *bank, int id)
+        -:   25:{
+      114:   26:    const Account *target = &bank->slots[id];
+      114:   27:    if (target->state != SLOT_USED) {
+branch  0 taken 27
+branch  1 taken 87
+       27:   28:        return ERR_TARGET_NOT_FOUND;
+        -:   29:    }
+       87:   30:    if (target->created_this_session) {
+branch  0 taken 3
+branch  1 taken 84
+        3:   31:        return ERR_TARGET_NEW;
+        -:   32:    }
+       84:   33:    if (!target->active) {
+branch  0 taken 66
+branch  1 taken 18
+       18:   34:        return ERR_TARGET_DISABLED;
+        -:   35:    }
+       66:   36:    return OK;
+      114:   37:}
+        -:   38:
+function process_withdrawal called 260 returned 100% blocks executed 91%
+      260:   39:ErrorCode process_withdrawal(Bank *bank, Session *session, int id,
+        -:   40:                             const char *owner, Money amount)
+        -:   41:{
+      260:   42:    if (amount <= 0) {
+branch  0 taken 4
+branch  1 taken 256
+        4:   43:        return ERR_ZERO_AMOUNT;
+        -:   44:    }
+      256:   45:    ErrorCode error = check_initiator(bank, session, id, owner);
+      256:   46:    if (error != OK) {
+branch  0 taken 116
+branch  1 taken 140
+      116:   47:        return error;
+        -:   48:    }
+      140:   49:    error = session_check_limit(session, session->withdrawn, amount, WITHDRAWAL_LIMIT);
+      140:   50:    if (error != OK) {
+branch  0 taken 39
+branch  1 taken 101
+       39:   51:        return error;
+        -:   52:    }
+      101:   53:    Account *account = &bank->slots[id];
+      101:   54:    Money new_balance = account->balance - amount - calculate_fee(account);
+      101:   55:    if (new_balance < 0) {
+branch  0 taken 75
+branch  1 taken 26
+       26:   56:        return ERR_FUNDS;
+        -:   57:    }
+       75:   58:    if (session_reserve_record(session) != OK) {
+branch  0 taken 0
+branch  1 taken 75
+    #####:   59:        return ERR_MEMORY;
+        -:   60:    }
+        -:   61:
+       75:   62:    account->balance = new_balance;
+       75:   63:    account->transaction_count++;
+       75:   64:    session->withdrawn += amount;
+        -:   65:
+       75:   66:    Record record = {0};
+       75:   67:    record.command = CMD_WITHDRAWAL;
+       75:   68:    record.account_id = id;
+       75:   69:    record.amount = amount;
+       75:   70:    session_add_record(session, &record);
+       75:   71:    return OK;
+      260:   72:}
+        -:   73:
+function process_transfer called 276 returned 100% blocks executed 94%
+      276:   74:ErrorCode process_transfer(Bank *bank, Session *session, int source_id,
+        -:   75:                           const char *owner, int target_id, Money amount)
+        -:   76:{
+      276:   77:    if (amount <= 0) {
+branch  0 taken 4
+branch  1 taken 272
+        4:   78:        return ERR_ZERO_AMOUNT;
+        -:   79:    }
+      272:   80:    if (source_id == target_id) {
+branch  0 taken 57
+branch  1 taken 215
+       57:   81:        return ERR_SAME_ACCOUNT;
+        -:   82:    }
+      215:   83:    ErrorCode error = check_initiator(bank, session, source_id, owner);
+      215:   84:    if (error != OK) {
+branch  0 taken 101
+branch  1 taken 114
+      101:   85:        return error;
+        -:   86:    }
+      114:   87:    error = check_target(bank, target_id);
+      114:   88:    if (error != OK) {
+branch  0 taken 48
+branch  1 taken 66
+       48:   89:        return error;
+        -:   90:    }
+       66:   91:    error = session_check_limit(session, session->transferred, amount, TRANSFER_LIMIT);
+       66:   92:    if (error != OK) {
+branch  0 taken 15
+branch  1 taken 51
+       15:   93:        return error;
+        -:   94:    }
+       51:   95:    Account *source = &bank->slots[source_id];
+       51:   96:    Account *target = &bank->slots[target_id];
+       51:   97:    Money new_source = source->balance - amount - calculate_fee(source);
+       51:   98:    Money new_target = target->balance + amount;
+       51:   99:    if (new_source < 0) {
+branch  0 taken 34
+branch  1 taken 17
+       17:  100:        return ERR_FUNDS;
+        -:  101:    }
+       34:  102:    if (new_target > MAX_BALANCE) {
+branch  0 taken 4
+branch  1 taken 30
+        4:  103:        return ERR_MAX_BALANCE;
+        -:  104:    }
+       30:  105:    if (session_reserve_record(session) != OK) {
+branch  0 taken 0
+branch  1 taken 30
+    #####:  106:        return ERR_MEMORY;
+        -:  107:    }
+        -:  108:
+       30:  109:    source->balance = new_source;
+       30:  110:    target->balance = new_target;
+       30:  111:    source->transaction_count++;
+       30:  112:    target->transaction_count++;
+       30:  113:    session->transferred += amount;
+        -:  114:
+       30:  115:    Record record = {0};
+       30:  116:    record.command = CMD_TRANSFER;
+       30:  117:    record.account_id = source_id;
+       30:  118:    record.target_id = target_id;
+       30:  119:    record.amount = amount;
+       30:  120:    session_add_record(session, &record);
+       30:  121:    return OK;
+      276:  122:}
+        -:  123:
+function process_paybill called 231 returned 100% blocks executed 91%
+      231:  124:ErrorCode process_paybill(Bank *bank, Session *session, int id,
+        -:  125:                          const char *owner, Company company, Money amount)
+        -:  126:{
+      231:  127:    if (amount <= 0) {
+branch  0 taken 3
+branch  1 taken 228
+        3:  128:        return ERR_ZERO_AMOUNT;
+        -:  129:    }
+      228:  130:    ErrorCode error = check_initiator(bank, session, id, owner);
+      228:  131:    if (error != OK) {
+branch  0 taken 102
+branch  1 taken 126
+      102:  132:        return error;
+        -:  133:    }
+      126:  134:    error = session_check_limit(session, session->billed[company], amount, PAYBILL_LIMIT);
+      126:  135:    if (error != OK) {
+branch  0 taken 17
+branch  1 taken 109
+       17:  136:        return error;
+        -:  137:    }
+      109:  138:    Account *account = &bank->slots[id];
+      109:  139:    Money new_balance = account->balance - amount - calculate_fee(account);
+      109:  140:    if (new_balance < 0) {
+branch  0 taken 65
+branch  1 taken 44
+       44:  141:        return ERR_FUNDS;
+        -:  142:    }
+       65:  143:    if (session_reserve_record(session) != OK) {
+branch  0 taken 0
+branch  1 taken 65
+    #####:  144:        return ERR_MEMORY;
+        -:  145:    }
+        -:  146:
+       65:  147:    account->balance = new_balance;
+       65:  148:    account->transaction_count++;
+       65:  149:    session->billed[company] += amount;
+        -:  150:
+       65:  151:    Record record = {0};
+       65:  152:    record.command = CMD_PAYBILL;
+       65:  153:    record.account_id = id;
+       65:  154:    record.amount = amount;
+       65:  155:    record.company = company;
+       65:  156:    session_add_record(session, &record);
+       65:  157:    return OK;
+      231:  158:}
+        -:  159:
+function process_deposit called 288 returned 100% blocks executed 91%
+      288:  160:ErrorCode process_deposit(Bank *bank, Session *session, int id,
+        -:  161:                          const char *owner, Money amount)
+        -:  162:{
+      288:  163:    if (amount <= 0) {
+branch  0 taken 7
+branch  1 taken 281
+        7:  164:        return ERR_ZERO_AMOUNT;
+        -:  165:    }
+      281:  166:    ErrorCode error = check_initiator(bank, session, id, owner);
+      281:  167:    if (error != OK) {
+branch  0 taken 134
+branch  1 taken 147
+      134:  168:        return error;
+        -:  169:    }
+      147:  170:    Account *account = &bank->slots[id];
+      147:  171:    Money new_balance = account->balance + amount - calculate_fee(account);
+      147:  172:    if (new_balance < 0) {
+branch  0 taken 145
+branch  1 taken 2
+        2:  173:        return ERR_FUNDS;
+        -:  174:    }
+      145:  175:    if (new_balance > MAX_BALANCE) {
+branch  0 taken 22
+branch  1 taken 123
+       22:  176:        return ERR_MAX_BALANCE;
+        -:  177:    }
+      123:  178:    if (session_reserve_record(session) != OK) {
+branch  0 taken 0
+branch  1 taken 123
+    #####:  179:        return ERR_MEMORY;
+        -:  180:    }
+        -:  181:
+      123:  182:    account->balance = new_balance;
+      123:  183:    account->transaction_count++;
+        -:  184:
+      123:  185:    Record record = {0};
+      123:  186:    record.command = CMD_DEPOSIT;
+      123:  187:    record.account_id = id;
+      123:  188:    record.amount = amount;
+      123:  189:    session_add_record(session, &record);
+      123:  190:    return OK;
+      288:  191:}

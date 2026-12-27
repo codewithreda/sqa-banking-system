@@ -1,0 +1,168 @@
+        -:    0:Source:src/account.c
+        -:    0:Graph:build/account.gcno
+        -:    0:Data:build/account.gcda
+        -:    0:Runs:293
+        -:    1:#include "account.h"
+        -:    2:
+        -:    3:#include <string.h>
+        -:    4:
+        -:    5:#include "session.h"
+        -:    6:
+function authorize_account called 1132 returned 100% blocks executed 100%
+     1132:    7:ErrorCode authorize_account(const Bank *bank, const Session *session,
+        -:    8:                            int id, const char *owner)
+        -:    9:{
+     1132:   10:    const Account *account = &bank->slots[id];
+     1132:   11:    const char *expected = session->role == ROLE_STANDARD ? session->owner : owner;
+branch  0 taken 701
+branch  1 taken 431
+        -:   12:
+     1132:   13:    if (account->state != SLOT_USED) {
+branch  0 taken 273
+branch  1 taken 859
+      273:   14:        return ERR_NOT_FOUND;
+        -:   15:    }
+      859:   16:    if (account->created_this_session) {
+branch  0 taken 15
+branch  1 taken 844
+       15:   17:        return ERR_NEW_ACCOUNT;
+        -:   18:    }
+      844:   19:    if (strcmp(account->owner, expected) != 0) {
+branch  0 taken 158
+branch  1 taken 686
+      158:   20:        return ERR_OWNER_MISMATCH;
+        -:   21:    }
+      686:   22:    return OK;
+     1132:   23:}
+        -:   24:
+function add_simple_record called 45 returned 100% blocks executed 100%
+       45:   25:static void add_simple_record(Session *session, Command command, int id)
+        -:   26:{
+       45:   27:    Record record = {0};
+       45:   28:    record.command = command;
+       45:   29:    record.account_id = id;
+       45:   30:    session_add_record(session, &record);
+       45:   31:}
+        -:   32:
+function create_account called 57 returned 100% blocks executed 90%
+       57:   33:ErrorCode create_account(Bank *bank, Session *session, int id,
+        -:   34:                         const char *owner, Money initial_balance)
+        -:   35:{
+       57:   36:    Account *account = &bank->slots[id];
+        -:   37:
+       57:   38:    if (account->state == SLOT_USED) {
+branch  0 taken 20
+branch  1 taken 37
+       20:   39:        return ERR_NUMBER_IN_USE;
+        -:   40:    }
+       37:   41:    if (account->state == SLOT_DELETED) {
+branch  0 taken 3
+branch  1 taken 34
+        3:   42:        return ERR_NUMBER_DELETED;
+        -:   43:    }
+       34:   44:    if (initial_balance > MAX_BALANCE) {
+branch  0 taken 2
+branch  1 taken 32
+        2:   45:        return ERR_MAX_BALANCE;
+        -:   46:    }
+       32:   47:    if (session_reserve_record(session) != OK) {
+branch  0 taken 0
+branch  1 taken 32
+    #####:   48:        return ERR_MEMORY;
+        -:   49:    }
+        -:   50:
+       32:   51:    account->state = SLOT_USED;
+       32:   52:    strcpy(account->owner, owner);
+       32:   53:    account->active = true;
+       32:   54:    account->created_this_session = true;
+       32:   55:    account->plan = PLAN_SP;
+       32:   56:    account->balance = initial_balance;
+       32:   57:    account->transaction_count = 1;
+        -:   58:
+       32:   59:    Record record = {0};
+       32:   60:    record.command = CMD_CREATE;
+       32:   61:    record.account_id = id;
+       32:   62:    strcpy(record.owner, owner);
+       32:   63:    record.amount = initial_balance;
+       32:   64:    session_add_record(session, &record);
+       32:   65:    return OK;
+       57:   66:}
+        -:   67:
+function delete_account called 49 returned 100% blocks executed 83%
+       49:   68:ErrorCode delete_account(Bank *bank, Session *session, int id, const char *owner)
+        -:   69:{
+       49:   70:    ErrorCode error = authorize_account(bank, session, id, owner);
+       49:   71:    if (error != OK) {
+branch  0 taken 30
+branch  1 taken 19
+       30:   72:        return error;
+        -:   73:    }
+       19:   74:    if (session_reserve_record(session) != OK) {
+branch  0 taken 0
+branch  1 taken 19
+    #####:   75:        return ERR_MEMORY;
+        -:   76:    }
+        -:   77:
+       19:   78:    bank->slots[id].state = SLOT_DELETED;
+       19:   79:    add_simple_record(session, CMD_DELETE, id);
+       19:   80:    return OK;
+       49:   81:}
+        -:   82:
+function disable_account called 42 returned 100% blocks executed 87%
+       42:   83:ErrorCode disable_account(Bank *bank, Session *session, int id, const char *owner)
+        -:   84:{
+       42:   85:    ErrorCode error = authorize_account(bank, session, id, owner);
+       42:   86:    if (error != OK) {
+branch  0 taken 18
+branch  1 taken 24
+       18:   87:        return error;
+        -:   88:    }
+       24:   89:    Account *account = &bank->slots[id];
+       24:   90:    if (!account->active) {
+branch  0 taken 19
+branch  1 taken 5
+        5:   91:        return ERR_DISABLED;
+        -:   92:    }
+       19:   93:    if (session_reserve_record(session) != OK) {
+branch  0 taken 0
+branch  1 taken 19
+    #####:   94:        return ERR_MEMORY;
+        -:   95:    }
+        -:   96:
+       19:   97:    account->active = false;
+       19:   98:    account->transaction_count++;
+       19:   99:    add_simple_record(session, CMD_DISABLE, id);
+       19:  100:    return OK;
+       42:  101:}
+        -:  102:
+function change_plan called 56 returned 100% blocks executed 90%
+       56:  103:ErrorCode change_plan(Bank *bank, Session *session, int id, const char *owner)
+        -:  104:{
+       56:  105:    ErrorCode error = authorize_account(bank, session, id, owner);
+       56:  106:    if (error != OK) {
+branch  0 taken 33
+branch  1 taken 23
+       33:  107:        return error;
+        -:  108:    }
+       23:  109:    Account *account = &bank->slots[id];
+       23:  110:    if (!account->active) {
+branch  0 taken 18
+branch  1 taken 5
+        5:  111:        return ERR_DISABLED;
+        -:  112:    }
+       18:  113:    if (account->plan == PLAN_NP) {
+branch  0 taken 11
+branch  1 taken 7
+       11:  114:        return ERR_ALREADY_NP;
+        -:  115:    }
+        7:  116:    if (session_reserve_record(session) != OK) {
+branch  0 taken 0
+branch  1 taken 7
+    #####:  117:        return ERR_MEMORY;
+        -:  118:    }
+        -:  119:
+        7:  120:    account->plan = PLAN_NP;
+        7:  121:    account->transaction_count++;
+        7:  122:    add_simple_record(session, CMD_CHANGEPLAN, id);
+        7:  123:    return OK;
+       56:  124:}

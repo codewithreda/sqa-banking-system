@@ -1,0 +1,11 @@
+--- src/models.h
++++ src/models.h (M-M1)
+@@ -7,7 +7,7 @@
+ typedef long long Money;
+ 
+ #define MAX_BALANCE      9999999LL
+-#define WITHDRAWAL_LIMIT 50000LL
++#define WITHDRAWAL_LIMIT 50001LL
+ #define TRANSFER_LIMIT   100000LL
+ #define PAYBILL_LIMIT    200000LL
+ #define FEE_SP           5LL
