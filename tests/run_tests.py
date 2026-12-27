@@ -1,13 +1,3 @@
-"""Build the program, run every test and report the results.
-
-python3 tests/run_tests.py               run everything
-python3 tests/run_tests.py transaction   run only files whose name contains this
-python3 tests/run_tests.py --coverage    run everything and measure coverage
-
-New files are found by name, so nobody has to edit this script:
-tests/unit/test_*.c, tests/integration/test_*.c,
-tests/system/test_*.py and tests/acceptance/test_*.py
-"""
 import csv
 import glob
 import os
@@ -34,7 +24,6 @@ def compile_or_stop(arguments):
 
 
 def build(coverage):
-    """Compile each module once; return the program and the module objects."""
     extra = ["--coverage"] if coverage else []
     objects = {}
     for source in sorted(glob.glob(os.path.join(ROOT, "src", "*.c"))):
@@ -57,7 +46,6 @@ def find_tests(word):
 
 
 def run_file(path, program, modules, extra):
-    """Run one test file in an empty folder; return its output and exit code."""
     name = os.path.splitext(os.path.basename(path))[0]
     if path.endswith(".c"):
         command = [os.path.join(BUILD, name + EXE)]
@@ -76,7 +64,6 @@ def run_file(path, program, modules, extra):
 
 
 def measure_coverage():
-    """Run gcov and write one summary line per module."""
     folder = os.path.join(BUILD, "coverage")
     os.makedirs(folder)
     rows = []

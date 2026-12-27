@@ -1,8 +1,3 @@
-"""Regression demonstration: one controlled requirement change in a separate copy.
-
-Change: GR-01 allows owner names of up to 25 characters instead of 20.
-The real project is never edited, so the specified rule stays in the submission.
-"""
 import os
 import re
 import shutil

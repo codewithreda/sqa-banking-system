@@ -1,4 +1,3 @@
-"""Helpers for the Python tests: run one bank session and read its files."""
 import os
 import re
 import subprocess
@@ -18,11 +17,10 @@ _failures = 0
 
 class Result:
     def __init__(self, code, output, accounts, history):
-        self.code = code              # exit code of the program
-        self.output = output          # everything it printed
-        self.accounts = accounts      # accounts.csv after the run, or None
-        self.history = history        # transactions.csv after the run, or None
-        # One entry per answer: "OK" or the error code, such as "LIMIT".
+        self.code = code
+        self.output = output
+        self.accounts = accounts
+        self.history = history
         self.answers = [error or "OK" for error in
                         re.findall(r"OK: |ERROR \[(\w+)\]", output)]
 
@@ -41,7 +39,6 @@ def _read(path):
 
 
 def run(*lines, accounts=SAMPLE, history=None):
-    """Type the given lines into a new session that has its own files."""
     with tempfile.TemporaryDirectory() as folder:
         accounts_path = os.path.join(folder, "accounts.csv")
         history_path = os.path.join(folder, "transactions.csv")

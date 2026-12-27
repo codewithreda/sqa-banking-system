@@ -1,4 +1,3 @@
-"""Run every measurement and copy the results to evidence/ for the submission."""
 import glob
 import os
 import shutil
