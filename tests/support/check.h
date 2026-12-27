@@ -4,8 +4,6 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-/* Every C test file includes this. One printed line is one check. */
-
 static int check_failures = 0;
 
 static void check(bool condition, const char *id, const char *detail)

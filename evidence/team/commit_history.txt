@@ -1,0 +1,66 @@
+7fb9d12  2026-12-24 15:37  Ruken ASLAN  Initial commit
+e34a162  2026-12-24 15:57  Ruken ASLAN  Add project skeleton and test plan
+378fe91  2026-12-24 16:25  Eren Akkoç  Merge pull request #7 from codewithreda/setup/project-skeleton
+a9789f9  2026-12-24 16:31  Ruken ASLAN  Add session, console and error messages
+93331b4  2026-12-24 18:31  Eren Akkoç  Add input validation module
+c6e86d1  2026-12-24 19:01  Eren Akkoç  Add file I/O module and validation/file I/O tests
+8030d2e  2026-12-24 20:34  Feyza Şükran Seyfe  Merge pull request #8 from codewithreda/feature/validation-file-io
+24c426b  2026-12-24 20:47  Muhammed Emin Gokcek  Add transactions and error messages
+6793956  2026-12-24 20:58  Eren Akkoç  Merge pull request #10 from codewithreda/feature/transactions
+ebf54cf  2026-12-24 21:01  Muhammed Emin Gokcek  Merge pull request #9 from codewithreda/feature/session-main
+27f7d72  2026-12-24 21:04  Feyza Seyfe  Add account create, delete, disable and changeplan
+d5cb92f  2026-12-24 21:06  Eren Akkoç  Merge pull request #11 from codewithreda/feature/accounts
+2ec1cb1  2026-12-24 21:10  Eren Akkoç  Move sources to src and align transaction module names
+ae45466  2026-12-24 21:14  Ruken ASLAN  Merge pull request #12 from codewithreda/chore/src-layout
+99f0ac3  2026-12-25 19:11  Eren Akkoç  Add test runner with one command and coverage option
+0c9fe2f  2026-12-25 19:39  Muhammed Emin Gokcek  Merge pull request #13 from codewithreda/test/make-test
+35bd8b1  2026-12-25 19:46  Muhammed Emin Gokcek  Add unit tests for transactions, fees and limits
+ddb10d8  2026-12-25 19:54  Eren Akkoç  Merge pull request #14 from codewithreda/test/transaction-unit
+a367bf9  2026-12-25 20:42  Ruken ASLAN  Finish test plan with test locations and gray box choices
+c988370  2026-12-25 20:44  Ruken ASLAN  Add unit tests for sessions, permissions and error texts
+efdae40  2026-12-25 23:28  Feyza Şükran Seyfe  Merge pull request #16 from codewithreda/test/session-unit
+8617960  2026-12-25 23:30  Feyza Seyfe  Add unit tests for account commands
+e36c777  2026-12-25 23:37  Ruken ASLAN  Merge pull request #17 from codewithreda/test/account-unit
+1e21ae8  2026-12-25 23:40  Feyza Şükran Seyfe  Merge pull request #15 from codewithreda/docs/test-plan
+6bda0d0  2026-12-26 08:32  Eren Akkoç  Add random sessions compared with a model
+9282c09  2026-12-26 08:38  Eren Akkoç  Add loop coverage tests and analysis
+cb67bec  2026-12-26 09:39  Muhammed Emin Gokcek  Merge pull request #18 from codewithreda/test/random
+9e7ccd0  2026-12-26 09:41  Muhammed Emin Gokcek  Merge pull request #19 from codewithreda/test/loops
+e9699cb  2026-12-26 09:47  Muhammed Emin Gokcek  Add data flow analysis of process_transfer
+b5425fb  2026-12-26 13:06  Feyza Seyfe  Add acceptance tests for customer and admin sessions
+555027a  2026-12-26 13:13  Ruken ASLAN  Merge pull request #21 from codewithreda/test/acceptance
+72493a2  2026-12-26 13:13  Ruken ASLAN  Add system tests for sessions and CSV files
+15f8f2a  2026-12-26 13:16  Ruken ASLAN  List all console messages in the README
+149108e  2026-12-26 13:18  Feyza Seyfe  Add control flow graphs and path coverage
+c3c14a3  2026-12-26 13:21  Feyza Şükran Seyfe  Merge pull request #23 from codewithreda/docs/readme-messages
+45aec2d  2026-12-26 14:46  Eren Akkoç  Merge pull request #20 from codewithreda/docs/data-flow
+e6a9e15  2026-12-26 15:23  Muhammed Emin Gokcek  Add integration tests across modules
+3542582  2026-12-26 16:52  Muhammed Emin Gokcek  Add equivalence, boundary and output tests
+8e31645  2026-12-26 16:56  Eren Akkoç  Merge pull request #25 from codewithreda/test/integration
+13e0063  2026-12-26 16:57  Eren Akkoç  Merge pull request #26 from codewithreda/test/boundaries
+5c13831  2026-12-26 16:59  Feyza Şükran Seyfe  Merge pull request #22 from codewithreda/test/system-sessions
+492a7e1  2026-12-26 16:21  Feyza Seyfe  Add traceability matrix and test case records
+a394408  2026-12-26 17:27  Ruken ASLAN  Merge pull request #24 from codewithreda/docs/cfg
+e6f3dbd  2026-12-26 17:28  Ruken ASLAN  Add statement, decision and condition coverage analysis
+dea6322  2026-12-26 17:30  Ruken ASLAN  Merge pull request #27 from codewithreda/docs/traceability
+42a3473  2026-12-26 18:45  Feyza Şükran Seyfe  Merge pull request #28 from codewithreda/docs/coverage
+ce2de15  2026-12-27 13:29  Eren Akkoç  Add mutation runner and three mutants by Eren
+1374caa  2026-12-27 14:47  Muhammed Emin Gokcek  Merge pull request #29 from codewithreda/test/mutants-eren
+5d83ed4  2026-12-27 14:52  Muhammed Emin Gokcek  Add three mutants by Emin
+78c6929  2026-12-27 12:26  Feyza Seyfe  Add three mutants by Feyza
+70355b4  2026-12-27 15:04  Eren Akkoç  Merge pull request #30 from codewithreda/test/mutants-emin
+c5af86a  2026-12-27 15:09  Ruken ASLAN  Merge pull request #31 from codewithreda/test/mutants-feyza
+a9c4721  2026-12-27 15:25  Ruken ASLAN  Add three mutants by Ruken
+4149ba1  2026-12-27 15:28  Feyza Şükran Seyfe  Merge pull request #32 from codewithreda/test/mutants-ruken
+25a28a9  2026-12-27 15:34  Eren Akkoç  Save initial mutation score and add test for M-E2
+5d7cef6  2026-12-27 15:41  Muhammed Emin Gokcek  Merge pull request #33 from codewithreda/test/kill-survivor
+d507600  2026-12-27 15:30  Feyza Seyfe  Add requirements section of the report
+9e71c5a  2026-12-27 15:44  Eren Akkoç  Add regression demo and defect records
+e2318b8  2026-12-27 15:48  Muhammed Emin Gokcek  Merge pull request #35 from codewithreda/test/regression-demo
+1b0151b  2026-12-27 15:50  Ruken ASLAN  Merge pull request #34 from codewithreda/docs/report-requirements
+6511d5d  2026-12-27 15:51  Ruken ASLAN  Add design and coverage section of the report
+03198e5  2026-12-27 15:56  Feyza Şükran Seyfe  Merge pull request #36 from codewithreda/docs/report-design
+69a3563  2026-12-27 16:01  Muhammed Emin Gokcek  Add testing and mutation section of the report
+78b2dba  2026-12-27 16:05  Eren Akkoç  Merge pull request #37 from codewithreda/docs/report-testing
+aef30b7  2026-12-27 16:09  Eren Akkoç  Add process section and collected evidence
+f69c585  2026-12-27 16:18  Muhammed Emin Gokcek  Merge pull request #38 from codewithreda/docs/evidence

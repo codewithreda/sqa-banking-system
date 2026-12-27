@@ -1,4 +1,3 @@
-/* Integration tests: file_io, session, account and transaction working together. */
 #include <stdio.h>
 #include <string.h>
 
