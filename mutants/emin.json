@@ -1,0 +1,8 @@
+[
+  {"id": "M-M1", "author": "Emin", "type": "value", "file": "src/models.h",
+   "original": "#define WITHDRAWAL_LIMIT 50000LL", "mutant": "#define WITHDRAWAL_LIMIT 50001LL"},
+  {"id": "M-M2", "author": "Emin", "type": "decision", "file": "src/transaction.c",
+   "original": "new_target > MAX_BALANCE", "mutant": "new_target >= MAX_BALANCE"},
+  {"id": "M-M3", "author": "Emin", "type": "statement", "file": "src/transaction.c",
+   "original": "    source->balance = new_source;\n", "mutant": ""}
+]
