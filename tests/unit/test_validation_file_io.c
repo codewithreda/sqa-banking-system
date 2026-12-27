@@ -173,6 +173,9 @@ static void test_load(void)
         snprintf(text, sizeof text, HEADER "00001,Veli,A,1.00,SP,0\n%s\n", bad[i]);
         check(load_text(text, &line) == ERR_FILE_RECORD && line == 3, "UT-F06", bad[i]);
     }
+    check(load_text(HEADER "00001,Ali,A,1.00,SP,999999999999999999\n", &line) == OK &&
+          bank.slots[1].transaction_count == 999999999999999999LL,
+          "UT-F13", "a count with 18 digits is accepted");
     check(load_text("", &line) == ERR_FILE_RECORD && line == 1, "UT-F07", "empty file");
     check(load_text("id,owner\n", &line) == ERR_FILE_RECORD && line == 1, "UT-F07", "wrong header");
     check(load_accounts(&bank, "no_such_file.csv", &line) == ERR_FILE_OPEN, "UT-F08", "missing");

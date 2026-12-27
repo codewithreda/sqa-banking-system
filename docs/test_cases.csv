@@ -25,6 +25,7 @@ UT-F09,FS-01,Unit,Statement,Save accounts,Test data created in the test file,"un
 UT-F10,FS-03,Unit,EP,Save an empty history,Test data created in the test file,no records,header only
 UT-F11,FS-03,Unit,EP,Write each record type,Test data created in the test file,one record of each command,only the fields of that command are filled
 UT-F12,FS-01,Unit,Failure,Keep files when saving fails,Test data created in the test file,history folder does not exist,FILE_SAVE and accounts unchanged
+UT-F13,FS-01,Unit,"BVA, Mutation",Accept the largest transaction count,Test data created in the test file,count with 18 digits,accepted
 UT-T01,GR-05,Unit,EP,Fee of each plan,Test data created in the test file,SP and NP account,5 and 10 kurus
 UT-T02,FR-02,Unit,EP,Accept a withdrawal,Test data created in the test file,200.00 from 10000.00 on SP,9799.95 and count 1
 UT-T03,FR-05,Unit,EP,Accept a deposit,Test data created in the test file,200.00 to 10000.00 on NP,10199.90 and count 1
