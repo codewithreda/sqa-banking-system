@@ -1,9 +1,7 @@
-"""Black box tests: equivalence classes, boundary values and output classes."""
 from session import ACCOUNTS_HEADER, SAMPLE, check, finish, run
 
 
 def standard(*lines, accounts=SAMPLE):
-    """Answers of a standard session for Ahmet, without login and logout."""
     return run("login", "standard", "Ahmet", *lines, "logout", accounts=accounts).answers[1:-1]
 
 

@@ -1,8 +1,3 @@
-"""Run the whole test suite against every mutant and report the mutation score.
-
-Each member lists mutants in mutants/<name>.json. The real source is never
-changed: every mutant is built in its own temporary copy of the project.
-"""
 import csv
 import difflib
 import glob
