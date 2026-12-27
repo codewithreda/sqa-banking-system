@@ -1,0 +1,9 @@
+[
+  {"id": "M-R1", "author": "Ruken", "type": "value", "file": "src/session.c",
+   "original": "session->history_capacity == 0 ? 16 :", "mutant": "session->history_capacity == 0 ? 8 :",
+   "equivalent": "The value is only the first size of the history array. The array doubles when it is full, so every session keeps the same records and prints the same output."},
+  {"id": "M-R2", "author": "Ruken", "type": "decision", "file": "src/session.c",
+   "original": "total + amount > limit", "mutant": "total + amount >= limit"},
+  {"id": "M-R3", "author": "Ruken", "type": "statement", "file": "src/session.c",
+   "original": "    session->role = role;\n", "mutant": ""}
+]
