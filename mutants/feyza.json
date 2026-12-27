@@ -1,0 +1,8 @@
+[
+  {"id": "M-F1", "author": "Feyza", "type": "value", "file": "src/account.c",
+   "original": "account->transaction_count = 1;", "mutant": "account->transaction_count = 0;"},
+  {"id": "M-F2", "author": "Feyza", "type": "decision", "file": "src/account.c",
+   "original": "initial_balance > MAX_BALANCE", "mutant": "initial_balance >= MAX_BALANCE"},
+  {"id": "M-F3", "author": "Feyza", "type": "statement", "file": "src/account.c",
+   "original": "    account->created_this_session = true;\n", "mutant": ""}
+]
