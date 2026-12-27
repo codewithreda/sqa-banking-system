@@ -1,0 +1,8 @@
+[
+  {"id": "M-E1", "author": "Eren", "type": "value", "file": "src/models.h",
+   "original": "#define MAX_NAME_CHARS   20", "mutant": "#define MAX_NAME_CHARS   21"},
+  {"id": "M-E2", "author": "Eren", "type": "decision", "file": "src/file_io.c",
+   "original": "length > MAX_COUNT_DIGITS", "mutant": "length >= MAX_COUNT_DIGITS"},
+  {"id": "M-E3", "author": "Eren", "type": "statement", "file": "src/file_io.c",
+   "original": "    memset(bank, 0, sizeof *bank);\n", "mutant": ""}
+]
