@@ -1,0 +1,10 @@
+--- src/file_io.c
++++ src/file_io.c (M-E3)
+@@ -129,7 +129,6 @@
+     ErrorCode error = OK;
+     FILE *file = fopen(path, "rb");
+ 
+-    memset(bank, 0, sizeof *bank);
+     if (file == NULL) {
+         return ERR_FILE_OPEN;
+     }

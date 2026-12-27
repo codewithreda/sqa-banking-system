@@ -1,0 +1,17 @@
+1. Baseline, original requirement
+    114 test IDs, 391 checks: 391 passed, 0 failed
+    Failed test IDs: none
+2. Requirement change in the code
+    src/models.h: #define MAX_NAME_CHARS   20 -> #define MAX_NAME_CHARS   25
+3. Old tests on the changed program: only name length tests may fail
+    114 test IDs, 391 checks: 388 passed, 3 failed
+    Failed test IDs: BV-02, RT-01, UT-V14
+4. Update the affected tests
+    tests/unit/test_validation_file_io.c: "123456789012345678901" -> "12345678901234567890123456"
+    tests/system/test_boundaries.py: (20, "OK"), (21, "BAD_NAME") -> (25, "OK"), (26, "BAD_NAME")
+    tests/system/test_random.py: "ş" * 21 -> "ş" * 26
+    tests/system/test_random.py: 1 <= len(name) <= 20 -> 1 <= len(name) <= 25
+5. Full suite again: unrelated behavior is unchanged
+    114 test IDs, 391 checks: 391 passed, 0 failed
+    Failed test IDs: none
+6. The original project was not edited; run make test to confirm it

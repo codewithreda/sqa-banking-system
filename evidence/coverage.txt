@@ -1,0 +1,42 @@
+tests/unit/test_account.c                        27 checks, 0 failed
+tests/unit/test_loops.c                           8 checks, 0 failed
+tests/unit/test_session.c                        43 checks, 0 failed
+tests/unit/test_transaction.c                    48 checks, 0 failed
+tests/unit/test_validation_file_io.c:103:9: warning: suspicious concatenation of string literals in an array initialization; did you mean to separate the elements with a comma? [-Wstring-concatenation]
+  102 |         "\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E"
+      |                                                                                           
+      |                                                                                           ,
+  103 |         "\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E",
+      |         ^
+tests/unit/test_validation_file_io.c:102:9: note: place parentheses around the string literal to silence warning
+  102 |         "\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E\xC5\x9E"
+      |         ^
+tests/unit/test_validation_file_io.c:108:32: warning: suspicious concatenation of string literals in an array initialization; did you mean to separate the elements with a comma? [-Wstring-concatenation]
+  108 |         "\xFF", "\xC5", "\xC5" "a", "\xC0\x80", "\xE0\x80\x80", "\xED\xA0\x80",
+      |                                ^
+      |                               ,
+tests/unit/test_validation_file_io.c:108:25: note: place parentheses around the string literal to silence warning
+  108 |         "\xFF", "\xC5", "\xC5" "a", "\xC0\x80", "\xE0\x80\x80", "\xED\xA0\x80",
+      |                         ^
+2 warnings generated.
+
+tests/unit/test_validation_file_io.c            148 checks, 0 failed
+tests/integration/test_modules.c                 17 checks, 0 failed
+tests/system/test_boundaries.py                  65 checks, 0 failed
+tests/system/test_random.py                       1 checks, 0 failed
+tests/system/test_sessions.py                    27 checks, 0 failed
+tests/acceptance/test_acceptance.py               6 checks, 0 failed
+tests/smoke.py                                    1 checks, 0 failed
+
+114 test IDs, 391 checks: 391 passed, 0 failed
+
+file             lines                branch outcomes
+account.c         78/ 82  95.12%      30/ 34  88.24%
+errors.c           4/  4 100.00%       0/  0   0.00%
+file_io.c        175/177  98.87%     109/118  92.37%
+main.c           125/128  97.66%      94/103  91.26%
+session.c         56/ 57  98.25%      37/ 38  97.37%
+transaction.c    127/131  96.95%      52/ 56  92.86%
+validation.c     100/100 100.00%      83/ 86  96.51%
+TOTAL            665/679  97.94%     405/435  93.10%
+Details: build/coverage/*.gcov (##### marks lines that never ran)

@@ -1,0 +1,414 @@
+== tests/unit/test_account.c
+PASS UT-A01: create accepted
+PASS UT-A01: active SP account with count 1
+PASS UT-A01: history record holds owner and initial balance
+PASS UT-A02: number in use
+PASS UT-A02: the number of a disabled account is in use
+PASS UT-A03: 100000.00 is rejected
+PASS UT-A03: rejected create leaves the slot empty
+PASS UT-A03: 99999.99 is accepted
+PASS UT-A03: 0.00 is accepted
+PASS UT-A04: no command may use an account created this session
+PASS UT-A05: active account with a balance is deleted
+PASS UT-A05: disabled account is deleted
+PASS UT-A05: second delete is rejected
+PASS UT-A06: a deleted number is not reused in the session
+PASS UT-A07: disable changes status and count
+PASS UT-A07: second disable is rejected
+PASS UT-A08: SP becomes NP and count increases
+PASS UT-A08: repeat is rejected
+PASS UT-A08: NP account is rejected
+PASS UT-A08: disabled account is rejected
+PASS UT-A08: missing account is rejected
+PASS UT-A09: admin with the right name
+PASS UT-A09: names are case-sensitive
+PASS UT-A09: missing account
+PASS UT-A10: all three commands need the right owner
+PASS UT-A10: rejected commands leave no record
+PASS UT-A09: a standard session uses the name given at login
+
+== tests/unit/test_loops.c
+PASS LP-01: 
+PASS LP-02: a
+PASS LP-03: ab
+PASS LP-04: withdrawal
+PASS LP-05: every record is loaded
+PASS LP-06: every record is loaded
+PASS LP-07: every record is loaded
+PASS LP-08: every record is loaded
+
+== tests/unit/test_session.c
+PASS UT-S01: before login only login is allowed
+PASS UT-S01: before login only login is allowed
+PASS UT-S01: before login only login is allowed
+PASS UT-S01: before login only login is allowed
+PASS UT-S01: before login only login is allowed
+PASS UT-S01: before login only login is allowed
+PASS UT-S01: before login only login is allowed
+PASS UT-S01: before login only login is allowed
+PASS UT-S01: before login only login is allowed
+PASS UT-S01: before login only login is allowed
+PASS UT-S02: standard permissions
+PASS UT-S02: standard permissions
+PASS UT-S02: standard permissions
+PASS UT-S02: standard permissions
+PASS UT-S02: standard permissions
+PASS UT-S02: standard permissions
+PASS UT-S02: standard permissions
+PASS UT-S02: standard permissions
+PASS UT-S02: standard permissions
+PASS UT-S02: standard permissions
+PASS UT-S03: admin permissions
+PASS UT-S03: admin permissions
+PASS UT-S03: admin permissions
+PASS UT-S03: admin permissions
+PASS UT-S03: admin permissions
+PASS UT-S03: admin permissions
+PASS UT-S03: admin permissions
+PASS UT-S03: admin permissions
+PASS UT-S03: admin permissions
+PASS UT-S03: admin permissions
+PASS UT-S04: unknown name stays logged out
+PASS UT-S04: a name with only disabled accounts cannot log in
+PASS UT-S04: names are case-sensitive
+PASS UT-S05: one active account is enough, even the last one
+PASS UT-S05: admin needs no name
+PASS UT-S06: just below the limit
+PASS UT-S06: exactly the limit
+PASS UT-S06: just above the limit
+PASS UT-S06: admin is exempt
+PASS UT-S07: 40 records are kept in order as the list grows
+PASS UT-S08: clear resets counters, role and history
+PASS UT-S09: every error code has a name and a message
+PASS UT-S09: names are unique
+
+== tests/unit/test_transaction.c
+PASS UT-T01: SP fee is 5 kurus
+PASS UT-T01: NP fee is 10 kurus
+PASS UT-T02: withdrawal accepted
+PASS UT-T02: amount and fee deducted, count is 1
+PASS UT-T02: the limit counter excludes the fee
+PASS UT-T03: deposit accepted
+PASS UT-T03: amount added and NP fee deducted
+PASS UT-T04: transfer accepted
+PASS UT-T04: source pays the amount and the fee
+PASS UT-T04: target receives the full amount
+PASS UT-T04: transfer counter updated
+PASS UT-T05: paybill accepted
+PASS UT-T05: amount and fee deducted
+PASS UT-T05: only the counter of this company changes
+PASS UT-T06: one record for each accepted change
+PASS UT-T06: transfer record
+PASS UT-T06: paybill record
+PASS UT-T07: 500.00 over two accounts of one owner is accepted
+PASS UT-T07: 500.01 is rejected
+PASS UT-T08: 1000.00 is accepted
+PASS UT-T08: 1000.01 is rejected
+PASS UT-T09: EC 2000.00 is accepted
+PASS UT-T09: EC 2000.01 is rejected
+PASS UT-T09: FI has its own total
+PASS UT-T10: an admin has no limit
+PASS UT-T11: 500.05 is enough to withdraw 500.00
+PASS UT-T11: 500.04 is not enough
+PASS UT-T11: same rule for transfer
+PASS UT-T11: same rule for paybill
+PASS UT-T11: nothing changed
+PASS UT-T12: a deposit may reach 99999.99 after the fee
+PASS UT-T12: one kurus more is rejected
+PASS UT-T12: a deposit must cover its fee
+PASS UT-T13: target may reach 99999.99
+PASS UT-T13: target may not exceed it
+PASS UT-T13: source is unchanged by the rejected transfer
+PASS UT-T14: account does not exist
+PASS UT-T14: account created this session
+PASS UT-T14: account of another owner
+PASS UT-T14: disabled account
+PASS UT-T15: target does not exist
+PASS UT-T15: target created this session
+PASS UT-T15: target is disabled
+PASS UT-T15: target equals source
+PASS UT-T16: zero amount is rejected by all four commands
+PASS UT-T17: no rejected command changed any data
+PASS UT-T18: an admin must give the right owner name
+PASS UT-T18: right owner name is accepted
+
+== tests/unit/test_validation_file_io.c
+PASS UT-V01: login
+PASS UT-V02: login
+PASS UT-V01: logout
+PASS UT-V02: logout
+PASS UT-V01: withdrawal
+PASS UT-V02: withdrawal
+PASS UT-V01: transfer
+PASS UT-V02: transfer
+PASS UT-V01: paybill
+PASS UT-V02: paybill
+PASS UT-V01: deposit
+PASS UT-V02: deposit
+PASS UT-V01: create
+PASS UT-V02: create
+PASS UT-V01: delete
+PASS UT-V02: delete
+PASS UT-V01: disable
+PASS UT-V02: disable
+PASS UT-V01: changeplan
+PASS UT-V02: changeplan
+PASS UT-V03: 
+PASS UT-V05: 
+PASS UT-V07: 
+PASS UT-V03: Login
+PASS UT-V05: Login
+PASS UT-V07: Login
+PASS UT-V03: login 
+PASS UT-V05: login 
+PASS UT-V07: login 
+PASS UT-V03:  login
+PASS UT-V05:  login
+PASS UT-V07:  login
+PASS UT-V03: log
+PASS UT-V05: log
+PASS UT-V07: log
+PASS UT-V03: ?
+PASS UT-V05: ?
+PASS UT-V07: ?
+PASS UT-V04: standard
+PASS UT-V04: admin
+PASS UT-V06: EC
+PASS UT-V06: CQ
+PASS UT-V06: FI
+PASS UT-V07: ec
+PASS UT-V08: 00001
+PASS UT-V08: 99999
+PASS UT-V09: 
+PASS UT-V09: 00000
+PASS UT-V09: 0001
+PASS UT-V09: 000001
+PASS UT-V09: 12X45
+PASS UT-V09: -0001
+PASS UT-V09:  0001
+PASS UT-V09: +0001
+PASS UT-V09: 1.000
+PASS UT-V09: ?
+PASS UT-V10: 0
+PASS UT-V10: 0.00
+PASS UT-V10: 0.01
+PASS UT-V10: 0.1
+PASS UT-V10: 125
+PASS UT-V10: 125.5
+PASS UT-V10: 125.50
+PASS UT-V10: 007
+PASS UT-V10: 99999.99
+PASS UT-V10: 100000.00
+PASS UT-V11: 
+PASS UT-V11: .5
+PASS UT-V11: 5.
+PASS UT-V11: 1.234
+PASS UT-V11: -5
+PASS UT-V11: +5
+PASS UT-V11: abc
+PASS UT-V11: 1,5
+PASS UT-V11: 1.2.3
+PASS UT-V11:  5
+PASS UT-V11: 5 
+PASS UT-V11: 1e3
+PASS UT-V11: 0x10
+PASS UT-V11: ?
+PASS UT-V11: 99999999999999999999999999x
+PASS UT-V12: a huge amount must stay large and positive
+PASS UT-V13: A
+PASS UT-V13: Ahmet
+PASS UT-V13: Ali Veli
+PASS UT-V13:  Ali 
+PASS UT-V13: 12345678901234567890
+PASS UT-V13: ŞŞŞŞŞŞŞŞŞŞŞŞŞŞŞŞŞŞŞŞ
+PASS UT-V13: €
+PASS UT-V13: 😀
+PASS UT-V14: 
+PASS UT-V14:  
+PASS UT-V14:     
+PASS UT-V14: 123456789012345678901
+PASS UT-V14: a,b
+PASS UT-V14: a"b
+PASS UT-V14: a?b
+PASS UT-V14: a?b
+PASS UT-V14: �
+PASS UT-V14: �
+PASS UT-V14: �a
+PASS UT-V14: ��
+PASS UT-V14: ���
+PASS UT-V14: ���
+PASS UT-V14: ����
+PASS UT-V14: ����
+PASS UT-V14: �
+PASS UT-F01: CRLF
+PASS UT-F01: empty line
+PASS UT-F02: too long
+PASS UT-F01: exact fit
+PASS UT-F02: NUL byte
+PASS UT-F01: no newline
+PASS UT-F03: end
+PASS UT-F04: valid file
+PASS UT-F04: account 00001
+PASS UT-F04: account 00002
+PASS UT-F05: reloading clears old accounts
+PASS UT-F06: 1,Ali,A,1.00,SP,0
+PASS UT-F06: 00000,Ali,A,1.00,SP,0
+PASS UT-F06: 00002,,A,1.00,SP,0
+PASS UT-F06: 00002,Ali,X,1.00,SP,0
+PASS UT-F06: 00002,Ali,a,1.00,SP,0
+PASS UT-F06: 00002,Ali,A,1.0,SP,0
+PASS UT-F06: 00002,Ali,A,1,SP,0
+PASS UT-F06: 00002,Ali,A,-1.00,SP,0
+PASS UT-F06: 00002,Ali,A,100000.00,SP,0
+PASS UT-F06: 00002,Ali,A,1.00,XX,0
+PASS UT-F06: 00002,Ali,A,1.00,SP,
+PASS UT-F06: 00002,Ali,A,1.00,SP,-1
+PASS UT-F06: 00002,Ali,A,1.00,SP,1x
+PASS UT-F06: 00002,Ali,A,1.00,SP
+PASS UT-F06: 00002,Ali,A,1.00,SP,0,
+PASS UT-F06: 00002,Ali,A,1.00,SP,9999999999999999999
+PASS UT-F06: 
+PASS UT-F06: 00001,Ali,A,1.00,SP,0
+PASS UT-F13: a count with 18 digits is accepted
+PASS UT-F07: empty file
+PASS UT-F07: wrong header
+PASS UT-F08: missing
+PASS UT-F09: load
+PASS UT-F09: save
+PASS UT-F09: sorted, deleted account omitted
+PASS UT-F10: header only
+PASS UT-F11: save
+PASS UT-F11: history rows
+PASS UT-F12: unwritable history
+PASS UT-F12: accounts untouched after failure
+
+== tests/integration/test_modules.c
+PASS IT-01: load the file and log in
+PASS IT-02: transfer and save
+PASS IT-02: both accounts and both counts are saved
+PASS IT-02: a transfer gives exactly one history row
+PASS IT-01: load the file and log in
+PASS IT-03: account status and owner reach the transaction module
+PASS IT-03: rejected commands leave the history empty
+PASS IT-01: load the file and log in
+PASS IT-04: the fee follows the plan at that moment
+PASS IT-04: changeplan is counted, the fee is not
+PASS IT-01: load the file and log in
+PASS IT-05: a new account is locked for the transaction module
+PASS IT-05: disable takes effect at once
+PASS IT-05: delete and save
+PASS IT-05: history keeps the order
+PASS IT-06: saved changes are read back
+PASS IT-06: the new account works in the next session
+
+== tests/system/test_boundaries.py
+PASS EP-01: account number '00001': OK
+PASS EP-01: account number '1': BAD_ACCOUNT
+PASS EP-01: account number '000001': BAD_ACCOUNT
+PASS EP-01: account number '12X45': BAD_ACCOUNT
+PASS EP-01: account number '': BAD_ACCOUNT
+PASS EP-01: account number '-0001': BAD_ACCOUNT
+PASS EP-01: account number '00009': NOT_FOUND
+PASS EP-01: account number '00002': OWNER_MISMATCH
+PASS EP-02: amount '10': OK
+PASS EP-02: amount '10.5': OK
+PASS EP-02: amount '10.55': OK
+PASS EP-02: amount '0010': OK
+PASS EP-02: amount '0': ZERO_AMOUNT
+PASS EP-02: amount 'abc': BAD_AMOUNT
+PASS EP-02: amount '-5': BAD_AMOUNT
+PASS EP-02: amount '1.234': BAD_AMOUNT
+PASS EP-02: amount '5.': BAD_AMOUNT
+PASS EP-02: amount '.5': BAD_AMOUNT
+PASS EP-02: amount '1,5': BAD_AMOUNT
+PASS EP-02: amount ' 5': BAD_AMOUNT
+PASS EP-02: amount '': BAD_AMOUNT
+PASS EP-02: amount '999999999999': MAX_BALANCE
+PASS EP-03: company 'EC': OK
+PASS EP-03: company 'CQ': OK
+PASS EP-03: company 'FI': OK
+PASS EP-03: company 'ec': BAD_COMPANY
+PASS EP-03: company 'XX': BAD_COMPANY
+PASS EP-03: company '': BAD_COMPANY
+PASS EP-04: owner name 'Can': OK
+PASS EP-04: owner name 'Ali Can': OK
+PASS EP-04: owner name '   ': BAD_NAME
+PASS EP-04: owner name '': BAD_NAME
+PASS EP-04: owner name 'a,b': BAD_NAME
+PASS EP-04: owner name 'a"b': BAD_NAME
+PASS BV-01: 00000 is rejected
+PASS BV-01: 99998 and 99999 are accepted
+PASS BV-02: name of 1 characters: OK
+PASS BV-02: name of 19 characters: OK
+PASS BV-02: name of 20 characters: OK
+PASS BV-02: name of 21 characters: BAD_NAME
+PASS BV-03: withdrawals of 499.99, 500.00 and 500.01 in total
+PASS BV-04: transfers of 999.99, 1000.00 and 1000.01 in total
+PASS BV-05: 2000.00 for each company
+PASS BV-06: a rejected withdrawal does not use up the limit
+PASS BV-07: withdraw 500.00 from 500.04 on SP: FUNDS
+PASS BV-07: withdraw 500.00 from 500.05 on SP: OK
+PASS BV-07: withdraw 500.00 from 500.06 on SP: OK
+PASS BV-07: withdraw 500.00 from 500.09 on NP: FUNDS
+PASS BV-07: withdraw 500.00 from 500.10 on NP: OK
+PASS BV-08: deposit 1.03 to 99999.00 on SP: OK
+PASS BV-08: deposit 1.04 to 99999.00 on SP: OK
+PASS BV-08: deposit 1.05 to 99999.00 on SP: MAX_BALANCE
+PASS BV-09: deposit 0.04 to an empty SP account: FUNDS
+PASS BV-09: deposit 0.05 to an empty SP account: OK
+PASS BV-09: deposit 0.06 to an empty SP account: OK
+PASS BV-10: initial balance 0: OK
+PASS BV-10: initial balance 99999.98: OK
+PASS BV-10: initial balance 99999.99: OK
+PASS BV-10: initial balance 100000: MAX_BALANCE
+PASS BV-11: transfer 9.98 to an account with 99990.00: OK
+PASS BV-11: transfer 9.99 to an account with 99990.00: OK
+PASS BV-11: transfer 10 to an account with 99990.00: MAX_BALANCE
+PASS OUT-01: all status and plan values are written
+PASS OUT-02: success message shows fee and balance
+PASS OUT-02: error message format
+
+== tests/system/test_random.py
+Seed 20261225, 200 sessions, 3144 answers compared, 0 failed sessions
+Answers: ALREADY_LOGGED_IN 165, ALREADY_NP 9, BAD_ACCOUNT 97, BAD_AMOUNT 132, BAD_COMPANY 41, BAD_NAME 237, DISABLED 94, FUNDS 82, LIMIT 60, MAX_BALANCE 21, NEW_ACCOUNT 6, NOT_FOUND 264, NUMBER_DELETED 1, NUMBER_IN_USE 18, OK 678, OWNER_MISMATCH 145, PERMISSION 429, SAME_ACCOUNT 56, TARGET_DISABLED 15, TARGET_NEW 1, TARGET_NOT_FOUND 26, UNKNOWN_COMMAND 555, ZERO_AMOUNT 12
+PASS RT-01: 200 random sessions agree with the model (seed 20261225)
+
+== tests/system/test_sessions.py
+PASS ST-01: every command except login is rejected before login
+PASS ST-02: a failed login leaves the user logged out and may be repeated
+PASS ST-03: a second login is rejected and the session continues
+PASS ST-04: admin commands are rejected in a standard session
+PASS ST-05: a session without changes replaces the old history with the header
+PASS ST-05: accounts stay the same
+PASS ST-06: accounts are saved in ascending order
+PASS ST-07: input ends after 5 lines: files are untouched
+PASS ST-07: input ends after 4 lines: files are untouched
+PASS ST-07: input ends after 2 lines: files are untouched
+PASS ST-07: input ends after 1 lines: files are untouched
+PASS ST-07: input ends after 0 lines: files are untouched
+PASS ST-08: missing accounts file is reported and nothing is written
+PASS ST-09: damaged file (wrong header): stop without changes
+PASS ST-09: damaged file (missing field): stop without changes
+PASS ST-09: damaged file (bad status): stop without changes
+PASS ST-09: damaged file (one decimal): stop without changes
+PASS ST-09: damaged file (duplicate number): stop without changes
+PASS ST-09: damaged file (blank line): stop without changes
+PASS ST-10: admin commands and their rejections
+PASS ST-10: accounts file
+PASS ST-10: history file
+PASS ST-11: an account created in one session works in the next
+PASS ST-12: limits start again at the next login
+PASS ST-13: only the first error in the documented order is reported
+PASS ST-14: unknown, empty and very long commands are rejected without a crash
+PASS ST-15: malformed login values
+
+== tests/acceptance/test_acceptance.py
+PASS AT-01: customer: only the second withdrawal is rejected
+PASS AT-01: customer: transactions.csv matches the assignment
+PASS AT-01: customer: accounts.csv matches the assignment
+PASS AT-02: admin: no session limit, but the owner name must match
+PASS AT-02: admin: accounts.csv
+PASS AT-02: admin: transactions.csv
+
+== tests/smoke.py
+SMOKE PASS

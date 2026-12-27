@@ -1,0 +1,10 @@
+--- src/transaction.c
++++ src/transaction.c (M-M3)
+@@ -106,7 +106,6 @@
+         return ERR_MEMORY;
+     }
+ 
+-    source->balance = new_source;
+     target->balance = new_target;
+     source->transaction_count++;
+     target->transaction_count++;

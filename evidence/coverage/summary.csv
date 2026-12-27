@@ -1,0 +1,9 @@
+file,lines_run,lines_total,branches_taken,branches_total
+account.c,78,82,30,34
+errors.c,4,4,0,0
+file_io.c,175,177,109,118
+main.c,125,128,94,103
+session.c,56,57,37,38
+transaction.c,127,131,52,56
+validation.c,100,100,83,86
+TOTAL,665,679,405,435

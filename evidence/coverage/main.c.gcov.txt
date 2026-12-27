@@ -1,0 +1,329 @@
+        -:    0:Source:src/main.c
+        -:    0:Graph:build/main.gcno
+        -:    0:Data:build/main.gcda
+        -:    0:Runs:1
+        -:    1:#include <stdio.h>
+        -:    2:#include <string.h>
+        -:    3:
+        -:    4:#include "account.h"
+        -:    5:#include "models.h"
+        -:    6:#include "errors.h"
+        -:    7:#include "session.h"
+        -:    8:#include "file_io.h"
+        -:    9:#include "transaction.h"
+        -:   10:#include "validation.h"
+        -:   11:
+        -:   12:enum { EXIT_SAVED = 0, EXIT_FILE_ERROR = 1, EXIT_INCOMPLETE = 2 };
+        -:   13:
+        -:   14:typedef enum { NEXT_COMMAND, STOP_SAVED, STOP_FILE_ERROR, STOP_END_OF_INPUT } Outcome;
+        -:   15:
+        -:   16:typedef struct {
+        -:   17:    int id;
+        -:   18:    int target_id;
+        -:   19:    char owner[LINE_SIZE];
+        -:   20:    Company company;
+        -:   21:    Money amount;
+        -:   22:} Params;
+        -:   23:
+        -:   24:static Bank bank;
+        -:   25:static Session session;
+        -:   26:static const char *accounts_path = "accounts.csv";
+        -:   27:static const char *history_path = "transactions.csv";
+        -:   28:
+function print_error called 2543 returned 100% blocks executed 100%
+     2543:   29:static void print_error(ErrorCode code)
+        -:   30:{
+     2543:   31:    printf("ERROR [%s]: %s\n", error_name(code), error_message(code));
+     2543:   32:}
+        -:   33:
+function ask called 8628 returned 100% blocks executed 100%
+     8628:   34:static bool ask(const char *prompt, char *buffer)
+        -:   35:{
+     8628:   36:    printf("%s", prompt);
+     8628:   37:    fflush(stdout);
+     8628:   38:    LineStatus status = read_line(stdin, buffer, LINE_SIZE);
+     8628:   39:    if (status == LINE_BAD) {
+branch  0 taken 8452
+branch  1 taken 176
+      176:   40:        strcpy(buffer, "\n");
+      176:   41:    }
+     8628:   42:    return status != LINE_END;
+        -:   43:}
+        -:   44:
+function is_monetary called 2041 returned 100% blocks executed 100%
+     2041:   45:static bool is_monetary(Command command)
+        -:   46:{
+     3292:   47:    return command == CMD_WITHDRAWAL || command == CMD_TRANSFER ||
+branch  0 taken 1636
+branch  1 taken 405
+branch  2 taken 1251
+branch  3 taken 385
+     1251:   48:           command == CMD_PAYBILL || command == CMD_DEPOSIT;
+branch  0 taken 401
+branch  1 taken 850
+        -:   49:}
+        -:   50:
+function read_params called 1703 returned 100% blocks executed 88%
+     1703:   51:static bool read_params(Command command, Params *params, ErrorCode *error)
+        -:   52:{
+        -:   53:    char id[LINE_SIZE], target[LINE_SIZE], company[LINE_SIZE], amount[LINE_SIZE];
+     1703:   54:    bool needs_owner = session.role == ROLE_ADMIN;
+     1703:   55:    bool needs_target = command == CMD_TRANSFER;
+     1703:   56:    bool needs_company = command == CMD_PAYBILL;
+     1703:   57:    bool needs_amount = is_monetary(command) || command == CMD_CREATE;
+branch  0 taken 1417
+branch  1 taken 286
+        -:   58:
+     1703:   59:    memset(params, 0, sizeof *params);
+     1703:   60:    if (!ask("Account number: ", id)) return false;
+branch  0 taken 1703
+branch  1 taken 0
+     1703:   61:    if (needs_owner && !ask("Owner name: ", params->owner)) return false;
+branch  0 taken 798
+branch  1 taken 905
+branch  2 taken 797
+branch  3 taken 1
+     1702:   62:    if (needs_target && !ask("Target account number: ", target)) return false;
+branch  0 taken 360
+branch  1 taken 1342
+branch  2 taken 360
+branch  3 taken 0
+     1702:   63:    if (needs_company && !ask("Company code (EC/CQ/FI): ", company)) return false;
+branch  0 taken 340
+branch  1 taken 1362
+branch  2 taken 340
+branch  3 taken 0
+     1702:   64:    if (needs_amount && !ask(command == CMD_CREATE ? "Initial balance: " : "Amount: ",
+branch  0 taken 1497
+branch  1 taken 205
+branch  2 taken 1497
+branch  3 taken 0
+branch  4 taken 1497
+branch  5 taken 0
+     1497:   65:                             amount)) return false;
+        -:   66:
+     1702:   67:    *error = OK;
+     1702:   68:    if (!parse_account_id(id, &params->id)) {
+branch  0 taken 1610
+branch  1 taken 92
+       92:   69:        *error = ERR_BAD_ACCOUNT;
+     1702:   70:    } else if (needs_owner && !is_valid_name(params->owner)) {
+branch  0 taken 749
+branch  1 taken 861
+branch  2 taken 507
+branch  3 taken 242
+      242:   71:        *error = ERR_BAD_NAME;
+     1610:   72:    } else if (needs_target && !parse_account_id(target, &params->target_id)) {
+branch  0 taken 297
+branch  1 taken 1071
+branch  2 taken 285
+branch  3 taken 12
+       12:   73:        *error = ERR_BAD_ACCOUNT;
+     1368:   74:    } else if (needs_company && !parse_company(company, &params->company)) {
+branch  0 taken 288
+branch  1 taken 1068
+branch  2 taken 244
+branch  3 taken 44
+       44:   75:        *error = ERR_BAD_COMPANY;
+     1356:   76:    } else if (needs_amount && !parse_amount(amount, &params->amount)) {
+branch  0 taken 1184
+branch  1 taken 128
+branch  2 taken 1044
+branch  3 taken 140
+      140:   77:        *error = ERR_BAD_AMOUNT;
+      140:   78:    }
+     1702:   79:    return true;
+     1703:   80:}
+        -:   81:
+function execute called 1172 returned 100% blocks executed 90%
+     1172:   82:static ErrorCode execute(Command command, const Params *p)
+        -:   83:{
+     1172:   84:    switch (command) {
+branch  0 taken 243
+branch  1 taken 257
+branch  2 taken 220
+branch  3 taken 276
+branch  4 taken 48
+branch  5 taken 43
+branch  6 taken 37
+branch  7 taken 0
+branch  8 taken 48
+        -:   85:    case CMD_WITHDRAWAL:
+      243:   86:        return process_withdrawal(&bank, &session, p->id, p->owner, p->amount);
+        -:   87:    case CMD_TRANSFER:
+      514:   88:        return process_transfer(&bank, &session, p->id, p->owner,
+      257:   89:                                    p->target_id, p->amount);
+        -:   90:    case CMD_PAYBILL:
+      440:   91:        return process_paybill(&bank, &session, p->id, p->owner,
+      220:   92:                                   p->company, p->amount);
+        -:   93:    case CMD_DEPOSIT:
+      276:   94:        return process_deposit(&bank, &session, p->id, p->owner, p->amount);
+        -:   95:    case CMD_CREATE:
+       48:   96:        return create_account(&bank, &session, p->id, p->owner, p->amount);
+        -:   97:    case CMD_DELETE:
+       43:   98:        return delete_account(&bank, &session, p->id, p->owner);
+        -:   99:    case CMD_DISABLE:
+       37:  100:        return disable_account(&bank, &session, p->id, p->owner);
+        -:  101:    case CMD_CHANGEPLAN:
+       48:  102:        return change_plan(&bank, &session, p->id, p->owner);
+        -:  103:    default:
+    #####:  104:        return ERR_UNKNOWN_COMMAND;
+        -:  105:    }
+     1172:  106:}
+        -:  107:
+function print_success called 338 returned 100% blocks executed 100%
+      338:  108:static void print_success(Command command, const Params *p)
+        -:  109:{
+      338:  110:    printf("OK: %s accepted for account %05d.", command_name(command), p->id);
+      338:  111:    if (is_monetary(command)) {
+branch  0 taken 65
+branch  1 taken 273
+      273:  112:        const Account *account = &bank.slots[p->id];
+      546:  113:        printf(" Fee 0.%02lld TL. Balance %lld.%02lld TL.", calculate_fee(account),
+      273:  114:               account->balance / 100, account->balance % 100);
+      273:  115:    }
+      338:  116:    printf("\n");
+      338:  117:}
+        -:  118:
+function handle_login called 295 returned 100% blocks executed 100%
+      295:  119:static Outcome handle_login(void)
+        -:  120:{
+        -:  121:    char text[LINE_SIZE];
+      295:  122:    char owner[LINE_SIZE] = "";
+        -:  123:    Role role;
+      295:  124:    int bad_line = 0;
+        -:  125:
+      295:  126:    if (!ask("Mode (standard/admin): ", text)) return STOP_END_OF_INPUT;
+branch  0 taken 1
+branch  1 taken 294
+      294:  127:    if (!parse_mode(text, &role)) {
+branch  0 taken 293
+branch  1 taken 1
+        1:  128:        print_error(ERR_BAD_MODE);
+        1:  129:        return NEXT_COMMAND;
+        -:  130:    }
+      293:  131:    if (role == ROLE_STANDARD) {
+branch  0 taken 106
+branch  1 taken 187
+      187:  132:        if (!ask("Owner name: ", owner)) return STOP_END_OF_INPUT;
+branch  0 taken 186
+branch  1 taken 1
+      186:  133:        if (!is_valid_name(owner)) {
+branch  0 taken 185
+branch  1 taken 1
+        1:  134:            print_error(ERR_BAD_NAME);
+        1:  135:            return NEXT_COMMAND;
+        -:  136:        }
+      185:  137:    }
+        -:  138:
+      291:  139:    ErrorCode error = load_accounts(&bank, accounts_path, &bad_line);
+      291:  140:    if (error != OK) {
+branch  0 taken 7
+branch  1 taken 284
+        7:  141:        print_error(error);
+        7:  142:        if (error == ERR_FILE_RECORD) printf("Problem at line %d.\n", bad_line);
+branch  0 taken 1
+branch  1 taken 6
+        7:  143:        return STOP_FILE_ERROR;
+        -:  144:    }
+      284:  145:    error = session_login(&session, &bank, role, owner);
+      284:  146:    if (error != OK) {
+branch  0 taken 2
+branch  1 taken 282
+        2:  147:        print_error(error);
+        2:  148:    } else {
+      282:  149:        printf("OK: %s session started.\n", role == ROLE_ADMIN ? "admin" : "standard");
+        -:  150:    }
+      284:  151:    return NEXT_COMMAND;
+      295:  152:}
+        -:  153:
+function handle_logout called 280 returned 100% blocks executed 75%
+      280:  154:static Outcome handle_logout(void)
+        -:  155:{
+      280:  156:    ErrorCode error = save_session(&bank, &session, accounts_path, history_path);
+      280:  157:    session_clear(&session);
+      280:  158:    if (error != OK) {
+branch  0 taken 0
+branch  1 taken 280
+    #####:  159:        print_error(error);
+    #####:  160:        return STOP_FILE_ERROR;
+        -:  161:    }
+      280:  162:    printf("OK: session saved. Goodbye.\n");
+      280:  163:    return STOP_SAVED;
+      280:  164:}
+        -:  165:
+function handle_command called 3446 returned 100% blocks executed 100%
+     3446:  166:static Outcome handle_command(const char *text)
+        -:  167:{
+        -:  168:    Command command;
+        -:  169:    Params params;
+        -:  170:    ErrorCode error;
+        -:  171:
+     3446:  172:    if (!parse_command(text, &command)) {
+branch  0 taken 559
+branch  1 taken 2887
+      559:  173:        print_error(ERR_UNKNOWN_COMMAND);
+      559:  174:        return NEXT_COMMAND;
+        -:  175:    }
+     2887:  176:    error = session_check_command(&session, command);
+     2887:  177:    if (error != OK) {
+branch  0 taken 609
+branch  1 taken 2278
+      609:  178:        print_error(error);
+      609:  179:        return NEXT_COMMAND;
+        -:  180:    }
+     2278:  181:    if (command == CMD_LOGIN) return handle_login();
+branch  0 taken 1983
+branch  1 taken 295
+     1983:  182:    if (command == CMD_LOGOUT) return handle_logout();
+branch  0 taken 280
+branch  1 taken 1703
+        -:  183:
+     1703:  184:    if (!read_params(command, &params, &error)) return STOP_END_OF_INPUT;
+branch  0 taken 1702
+branch  1 taken 1
+     1702:  185:    if (error == OK) error = execute(command, &params);
+branch  0 taken 530
+branch  1 taken 1172
+     1702:  186:    if (error == OK) {
+branch  0 taken 1364
+branch  1 taken 338
+      338:  187:        print_success(command, &params);
+      338:  188:    } else {
+     1364:  189:        print_error(error);
+        -:  190:    }
+     1702:  191:    return NEXT_COMMAND;
+     3446:  192:}
+        -:  193:
+function main called 292 returned 100% blocks executed 100%
+      292:  194:int main(int argc, char **argv)
+        -:  195:{
+        -:  196:    char text[LINE_SIZE];
+      292:  197:    Outcome outcome = NEXT_COMMAND;
+        -:  198:
+      292:  199:    if (argc > 1) accounts_path = argv[1];
+branch  0 taken 0
+branch  1 taken 292
+      292:  200:    if (argc > 2) history_path = argv[2];
+branch  0 taken 0
+branch  1 taken 292
+        -:  201:
+      292:  202:    printf("Banking System\n");
+     3740:  203:    while (outcome == NEXT_COMMAND) {
+branch  0 taken 3448
+branch  1 taken 292
+     3448:  204:        outcome = ask("> ", text) ? handle_command(text) : STOP_END_OF_INPUT;
+branch  0 taken 3446
+branch  1 taken 2
+        -:  205:    }
+        -:  206:
+      292:  207:    if (outcome == STOP_SAVED) return EXIT_SAVED;
+branch  0 taken 280
+branch  1 taken 12
+       12:  208:    if (outcome == STOP_FILE_ERROR) return EXIT_FILE_ERROR;
+branch  0 taken 7
+branch  1 taken 5
+        5:  209:    printf("\nINCOMPLETE SESSION: input ended before logout. Changes discarded.\n");
+        5:  210:    session_clear(&session);
+        5:  211:    return EXIT_INCOMPLETE;
+      292:  212:}

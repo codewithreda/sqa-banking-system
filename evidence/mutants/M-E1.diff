@@ -1,0 +1,11 @@
+--- src/models.h
++++ src/models.h (M-E1)
+@@ -14,7 +14,7 @@
+ #define FEE_NP           10LL
+ 
+ #define MAX_ACCOUNT_ID   99999
+-#define MAX_NAME_CHARS   20
++#define MAX_NAME_CHARS   21
+ #define NAME_SIZE        (MAX_NAME_CHARS * 4 + 1)
+ #define LINE_SIZE        256
+ 

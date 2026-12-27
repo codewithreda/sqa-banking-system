@@ -1,0 +1,266 @@
+        -:    0:Source:src/validation.c
+        -:    0:Graph:build/validation.gcno
+        -:    0:Data:build/validation.gcda
+        -:    0:Runs:1
+        -:    1:#include "validation.h"
+        -:    2:#include <string.h>
+        -:    3:
+        -:    4:#define MAX_LIRA 1000000000LL
+        -:    5:
+        -:    6:static const char *const COMMAND_NAMES[CMD_COUNT] = {
+        -:    7:    [CMD_LOGIN]      = "login",
+        -:    8:    [CMD_LOGOUT]     = "logout",
+        -:    9:    [CMD_WITHDRAWAL] = "withdrawal",
+        -:   10:    [CMD_TRANSFER]   = "transfer",
+        -:   11:    [CMD_PAYBILL]    = "paybill",
+        -:   12:    [CMD_DEPOSIT]    = "deposit",
+        -:   13:    [CMD_CREATE]     = "create",
+        -:   14:    [CMD_DELETE]     = "delete",
+        -:   15:    [CMD_DISABLE]    = "disable",
+        -:   16:    [CMD_CHANGEPLAN] = "changeplan",
+        -:   17:};
+        -:   18:
+        -:   19:static const char *const COMPANY_NAMES[COMPANY_COUNT] = {
+        -:   20:    [COMPANY_EC] = "EC",
+        -:   21:    [COMPANY_CQ] = "CQ",
+        -:   22:    [COMPANY_FI] = "FI",
+        -:   23:};
+        -:   24:
+function is_digit called 35126 returned 100% blocks executed 100%
+    35126:   25:static bool is_digit(char c)
+        -:   26:{
+    35126:   27:    return c >= '0' && c <= '9';
+branch  0 taken 3043
+branch  1 taken 32083
+        -:   28:}
+        -:   29:
+function parse_command called 3462 returned 100% blocks executed 100%
+     3462:   30:bool parse_command(const char *text, Command *command)
+        -:   31:{
+    19863:   32:    for (int i = 0; i < CMD_COUNT; i++) {
+branch  0 taken 19298
+branch  1 taken 565
+    19298:   33:        if (strcmp(text, COMMAND_NAMES[i]) == 0) {
+branch  0 taken 2897
+branch  1 taken 16401
+     2897:   34:            *command = (Command)i;
+     2897:   35:            return true;
+        -:   36:        }
+    16401:   37:    }
+      565:   38:    return false;
+     3462:   39:}
+        -:   40:
+function command_name called 697 returned 100% blocks executed 100%
+      697:   41:const char *command_name(Command command)
+        -:   42:{
+      697:   43:    return COMMAND_NAMES[command];
+        -:   44:}
+        -:   45:
+function parse_mode called 302 returned 100% blocks executed 100%
+      302:   46:bool parse_mode(const char *text, Role *role)
+        -:   47:{
+      302:   48:    if (strcmp(text, "standard") == 0) {
+branch  0 taken 114
+branch  1 taken 188
+      188:   49:        *role = ROLE_STANDARD;
+      188:   50:        return true;
+        -:   51:    }
+      114:   52:    if (strcmp(text, "admin") == 0) {
+branch  0 taken 7
+branch  1 taken 107
+      107:   53:        *role = ROLE_ADMIN;
+      107:   54:        return true;
+        -:   55:    }
+        7:   56:    return false;
+      302:   57:}
+        -:   58:
+function parse_account_id called 3572 returned 100% blocks executed 100%
+     3572:   59:bool parse_account_id(const char *text, int *id)
+        -:   60:{
+     3572:   61:    int value = 0;
+        -:   62:
+     3572:   63:    if (strlen(text) != 5) {
+branch  0 taken 63
+branch  1 taken 3509
+       63:   64:        return false;
+        -:   65:    }
+    20952:   66:    for (int i = 0; i < 5; i++) {
+branch  0 taken 17474
+branch  1 taken 3478
+    17474:   67:        if (!is_digit(text[i])) {
+branch  0 taken 31
+branch  1 taken 17443
+       31:   68:            return false;
+        -:   69:        }
+    17443:   70:        value = value * 10 + (text[i] - '0');
+    17443:   71:    }
+     3478:   72:    if (value == 0) {
+branch  0 taken 3456
+branch  1 taken 22
+       22:   73:        return false;
+        -:   74:    }
+     3456:   75:    *id = value;
+     3456:   76:    return true;
+     3572:   77:}
+        -:   78:
+function utf8_char_length called 12491 returned 100% blocks executed 100%
+    12491:   79:static int utf8_char_length(const unsigned char *s)
+        -:   80:{
+        -:   81:    int length;
+        -:   82:
+    12491:   83:    if (s[0] < 0x80) return 1;
+branch  0 taken 10616
+branch  1 taken 1875
+     1875:   84:    if (s[0] >= 0xC2 && s[0] <= 0xDF) length = 2;
+branch  0 taken 1874
+branch  1 taken 1
+branch  2 taken 8
+branch  3 taken 1866
+        9:   85:    else if (s[0] >= 0xE0 && s[0] <= 0xEF) length = 3;
+branch  0 taken 8
+branch  1 taken 1
+branch  2 taken 4
+branch  3 taken 4
+        5:   86:    else if (s[0] >= 0xF0 && s[0] <= 0xF4) length = 4;
+branch  0 taken 4
+branch  1 taken 1
+branch  2 taken 1
+branch  3 taken 3
+        2:   87:    else return 0;
+        -:   88:
+     3753:   89:    for (int i = 1; i < length; i++) {
+branch  0 taken 1883
+branch  1 taken 1870
+     1883:   90:        if ((s[i] & 0xC0) != 0x80) return 0;
+branch  0 taken 1880
+branch  1 taken 3
+     1880:   91:    }
+     1870:   92:    if (s[0] == 0xE0 && s[1] < 0xA0) return 0;  
+branch  0 taken 1
+branch  1 taken 1869
+branch  2 taken 0
+branch  3 taken 1
+     1869:   93:    if (s[0] == 0xED && s[1] > 0x9F) return 0;  
+branch  0 taken 1
+branch  1 taken 1868
+branch  2 taken 0
+branch  3 taken 1
+     1868:   94:    if (s[0] == 0xF0 && s[1] < 0x90) return 0; 
+branch  0 taken 2
+branch  1 taken 1866
+branch  2 taken 1
+branch  3 taken 1
+     1867:   95:    if (s[0] == 0xF4 && s[1] > 0x8F) return 0;  
+branch  0 taken 1
+branch  1 taken 1866
+branch  2 taken 0
+branch  3 taken 1
+     1866:   96:    return length;
+    12491:   97:}
+        -:   98:
+function is_valid_name called 2517 returned 100% blocks executed 100%
+     2517:   99:bool is_valid_name(const char *name)
+        -:  100:{
+     2517:  101:    const unsigned char *s = (const unsigned char *)name;
+     2517:  102:    int characters = 0;
+     2517:  103:    bool has_non_space = false;
+        -:  104:
+    14863:  105:    while (*s != '\0') {
+branch  0 taken 12491
+branch  1 taken 2372
+    12491:  106:        int length = utf8_char_length(s);
+    12491:  107:        if (length == 0 || *s == ',' || *s == '"' || *s == '\n' || *s == '\r') { return false; }
+branch  0 taken 12482
+branch  1 taken 9
+branch  2 taken 12409
+branch  3 taken 73
+branch  4 taken 12407
+branch  5 taken 2
+branch  6 taken 12406
+branch  7 taken 1
+branch  8 taken 1
+branch  9 taken 12405
+    12405:  108:        if (*s != ' ') { has_non_space = true; }
+branch  0 taken 702
+branch  1 taken 11703
+        -:  109:
+    12405:  110:        characters++;
+        -:  111:
+    12405:  112:        if (characters > MAX_NAME_CHARS) { return false; }
+branch  0 taken 12346
+branch  1 taken 59
+    12346:  113:        s += length;
+        -:  114:    }
+     2372:  115:    return has_non_space;
+     2517:  116:}
+        -:  117:
+function parse_company called 298 returned 100% blocks executed 100%
+      298:  118:bool parse_company(const char *text, Company *company)
+        -:  119:{
+      709:  120:    for (int i = 0; i < COMPANY_COUNT; i++) {
+branch  0 taken 658
+branch  1 taken 51
+      658:  121:        if (strcmp(text, COMPANY_NAMES[i]) == 0) {
+branch  0 taken 247
+branch  1 taken 411
+      247:  122:            *company = (Company)i;
+      247:  123:            return true;
+        -:  124:        }
+      411:  125:    }
+       51:  126:    return false;
+      298:  127:}
+        -:  128:
+function company_name called 62 returned 100% blocks executed 100%
+       62:  129:const char *company_name(Company company)
+        -:  130:{
+       62:  131:    return COMPANY_NAMES[company];
+        -:  132:}
+        -:  133:
+function parse_amount called 2760 returned 100% blocks executed 100%
+     2760:  134:bool parse_amount(const char *text, Money *amount)
+        -:  135:{
+     2760:  136:    Money lira = 0;
+     2760:  137:    Money kurus = 0;
+        -:  138:
+     2760:  139:    if (!is_digit(*text)) {
+branch  0 taken 87
+branch  1 taken 2673
+       87:  140:        return false;
+        -:  141:    }
+    10498:  142:    while (is_digit(*text)) {
+branch  0 taken 7825
+branch  1 taken 2673
+     7825:  143:        lira = lira * 10 + (*text - '0');
+     7825:  144:        if (lira > MAX_LIRA) {
+branch  0 taken 6937
+branch  1 taken 888
+      888:  145:            lira = MAX_LIRA;
+      888:  146:        }
+     7825:  147:        text++;
+        -:  148:    }
+     2673:  149:    if (*text == '.') {
+branch  0 taken 468
+branch  1 taken 2205
+     2205:  150:        text++;
+     2205:  151:        if (!is_digit(*text)) {
+branch  0 taken 2189
+branch  1 taken 16
+       16:  152:            return false;
+        -:  153:        }
+     2189:  154:        kurus = (*text - '0') * 10;
+     2189:  155:        text++;
+     2189:  156:        if (is_digit(*text)) {
+branch  0 taken 294
+branch  1 taken 1895
+     1895:  157:            kurus += *text - '0';
+     1895:  158:            text++;
+     1895:  159:        }
+     2189:  160:    }
+     2657:  161:    if (*text != '\0') {
+branch  0 taken 53
+branch  1 taken 2604
+       53:  162:        return false;
+        -:  163:    }
+     2604:  164:    *amount = lira * 100 + kurus;
+     2604:  165:    return true;
+     2760:  166:}

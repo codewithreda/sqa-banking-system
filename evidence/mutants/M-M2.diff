@@ -1,0 +1,11 @@
+--- src/transaction.c
++++ src/transaction.c (M-M2)
+@@ -99,7 +99,7 @@
+     if (new_source < 0) {
+         return ERR_FUNDS;
+     }
+-    if (new_target > MAX_BALANCE) {
++    if (new_target >= MAX_BALANCE) {
+         return ERR_MAX_BALANCE;
+     }
+     if (session_reserve_record(session) != OK) {

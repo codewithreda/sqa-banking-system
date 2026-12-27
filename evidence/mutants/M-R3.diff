@@ -1,0 +1,10 @@
+--- src/session.c
++++ src/session.c (M-R3)
+@@ -41,7 +41,6 @@
+         return ERR_LOGIN_FAILED;
+     }
+     session_clear(session);
+-    session->role = role;
+     if (role == ROLE_STANDARD) {
+         strcpy(session->owner, owner);
+     }
