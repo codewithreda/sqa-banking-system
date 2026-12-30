@@ -191,6 +191,15 @@ static Outcome handle_command(const char *text)
     return NEXT_COMMAND;
 }
 
+static void print_menu(void)
+{
+    printf("Commands:");
+    for (int i = 0; i < CMD_COUNT; i++) {
+        if (session_check_command(&session, (Command)i) == OK) printf(" %s", command_name((Command)i));
+    }
+    printf("\n");
+}
+
 int main(int argc, char **argv)
 {
     char text[LINE_SIZE];
@@ -201,6 +210,7 @@ int main(int argc, char **argv)
 
     printf("Banking System\n");
     while (outcome == NEXT_COMMAND) {
+        print_menu();
         outcome = ask("> ", text) ? handle_command(text) : STOP_END_OF_INPUT;
     }
 
